@@ -324,7 +324,7 @@ window.MJ_START = function (cloud) {
       + '<p class="sub">' + nb + ' repas pour ' + S.pers + ' personne' + (S.pers > 1 ? 's' : '') + ' · ' + esc(S.store) + '</p>';
     if (S.dirty) h += '<div class="budget" style="background:var(--toms)"><b style="display:block;margin-bottom:10px">Vos préférences ont changé</b><button class="btn tom" data-act="regen">Recomposer ma semaine</button></div>';
     if (!weekIds().length) return h + '<div class="empty"><h2>Aucun plat ne correspond</h2><p class="note">Vos exclusions sont peut-être trop strictes. Assouplissez-les dans Préférences.</p></div></div>';
-    h += budgetCard() + nag();
+    h += '<div class="wk"><aside class="wk-side">' + budgetCard() + nag() + '</aside><div class="days">';
     for (let d = 0; d < 7; d++) {
       const its = SLOTK.map(x => [d + '-' + x, x]).filter(([s]) => S.sel[s] && S.week[s] && RB[S.week[s].id]);
       if (!its.length) continue;
@@ -332,7 +332,7 @@ window.MJ_START = function (cloud) {
       h += '<section class="day"><div class="dh"><h2>' + dn + '</h2><span>' + dd + '</span></div>'
         + its.map(([s, x]) => card(s, RB[S.week[s].id], S.week[s], m.length > 1 ? MEALS.find(y => y[0] === x)[1] : '')).join('') + '</section>';
     }
-    return h + '<p class="note">Chaque plat affiche le prix des ingrédients qu’il consomme pour ' + S.pers + ' pers. Le total ajoute les restes de paquets, car on achète des paquets entiers. Prix : moyennes relevées pour votre enseigne.</p></div>';
+    return h + '</div></div><p class="note">Chaque plat affiche le prix des ingrédients qu’il consomme pour ' + S.pers + ' pers. Le total ajoute les restes de paquets, car on achète des paquets entiers. Prix : moyennes relevées pour votre enseigne.</p></div>';
   }
   function shopRows() {
     const { rows } = shop(needs(weekIds()));
@@ -346,6 +346,7 @@ window.MJ_START = function (cloud) {
       + '<div class="progress"><div class="track"><i style="width:' + (buy.length ? done / buy.length * 100 : 0) + '%"></i></div>' + done + '/' + buy.length + '</div>'
       + '<form class="addbar" id="addf"><input class="inp" id="addn" placeholder="Ajouter un article…" autocomplete="off" aria-label="Nom de l’article"><button class="ib" style="width:50px;height:50px;background:var(--ink);color:var(--bg)" aria-label="Ajouter">' + ic.plus + '</button></form>';
     if (!buy.length) h += '<div class="empty"><h2>Liste vide</h2><p class="note">Composez votre semaine pour remplir la liste.</p></div>';
+    h += '<div class="aisles">';
     AISLES.forEach(a => {
       const L = rows.filter(x => x.a === a); if (!L.length) return;
       const sub = a === 'Placard' ? '' : eur(L.reduce((s, x) => s + x.cost, 0));
@@ -358,6 +359,7 @@ window.MJ_START = function (cloud) {
       });
       h += '</section>';
     });
+    h += '</div>';
     if (done) h += '<button class="btn soft" data-act="uncheck">Tout décocher</button>';
     return h + '</div>';
   }
@@ -391,7 +393,7 @@ window.MJ_START = function (cloud) {
   }
   const refreshPick = () => { if (sheetCtx && sheetCtx.kind === 'pick') { const c = $('pkc'), r = $('pkr'), q = $('pk'); if (c) c.innerHTML = listChips(pickKind); if (r) r.innerHTML = pickHtml(q ? q.value : ''); } };
   function vPrefs() {
-    return '<div class="scr"><div class="top"><h1>Préférences</h1></div><p class="sub">' + (cloud && cloud.email ? 'Enregistré dans votre compte.' : 'Tout reste sur cet appareil.') + '</p>'
+    return '<div class="scr"><div class="top"><h1>Préférences</h1></div><p class="sub">' + (cloud && cloud.email ? 'Enregistré dans votre compte.' : 'Tout reste sur cet appareil.') + '</p><div class="prefs">'
       + '<div class="sec"><h3>Foyer</h3><div class="list"><div class="li"><span>Personnes</span><div class="step"><button data-act="inc" data-v="-1" aria-label="Moins">−</button><b>' + S.pers + '</b><button data-act="inc" data-v="1" aria-label="Plus">+</button></div></div>'
       + '<div class="li" style="display:block;padding:14px 0"><span>Repas à prévoir</span>' + grid() + '</div></div></div>'
       + '<div class="sec"><h3>Courses</h3><div class="list"><div class="li"><label for="p-store">Supermarché</label><select class="sel" id="p-store" data-k="store">' + Object.keys(STORES).map(s => '<option' + (s === S.store ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div>'
@@ -413,7 +415,7 @@ window.MJ_START = function (cloud) {
       + '<div class="sec"><h3>Partager mes prix</h3><div class="list">' + shareStatus() + '</div></div>'
       + '<div class="sec"><h3>À propos</h3><div class="list"><div class="li"><span>Mijote 2.0 web</span><span class="note">Gratuit, sans pub, sans compte</span></div><div class="li"><span>' + R.length + ' recettes</span><span class="note">Prix : Open Prices (ODbL) et INSEE</span></div></div></div>'
       + (cloud && cloud.email ? '<div class="sec"><h3>Mon compte</h3><div class="list"><div class="li"><span>Connecté</span><span class="note">' + esc(cloud.email) + '</span></div><div class="li"><span>Synchronisation</span><span class="note" id="syncstate">Vos données sont enregistrées dans votre compte</span></div><div class="li" style="border:0"><button class="btn soft" data-act="logoutacct">Se déconnecter</button></div></div></div>' : '')
-      + '<button class="btn soft" data-act="reset">Recommencer depuis le début</button></div>';
+      + '</div><button class="btn soft resetbtn" data-act="reset">Recommencer depuis le début</button></div>';
   }
 
   /* ---------- accueil ---------- */
@@ -437,7 +439,7 @@ window.MJ_START = function (cloud) {
 
   /* ---------- feuilles ---------- */
   function openSheet(html, full) {
-    const sh = $('sheet'); sh.innerHTML = html; sh.classList.toggle('full', !!full); sh.scrollTop = 0;
+    const sh = $('sheet'); sh.innerHTML = html; sh.classList.toggle('full', !!full); sh.classList.toggle('ed', html.includes('class="edhead"')); sh.scrollTop = 0;
     requestAnimationFrame(() => { sh.classList.add('on'); $('veil').classList.add('on'); });
   }
   function closeSheet() { $('sheet').classList.remove('on'); $('veil').classList.remove('on'); sheetCtx = null; }
