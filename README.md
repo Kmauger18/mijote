@@ -8,7 +8,7 @@ Menus de la semaine et liste de courses chiffrée avec de **vrais prix** de maga
 
 ## Structure
 
-- `public/` : le site (HTML, CSS, JavaScript sans build)
+- `docs/` : le site (servi par GitHub Pages) (HTML, CSS, JavaScript sans build)
   - `app.js` : l’application · `data.js` : ingrédients et recettes · `gen.js` : générateur de recettes · `real.js` : prix réels · `auth.js` : connexion et synchronisation
 - `firebase.json`, `firestore.rules` : hébergement et règles de sécurité (chaque compte n’accède qu’à `users/{uid}`)
 
