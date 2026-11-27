@@ -1,5 +1,6 @@
 /* Mijote — connexion par e-mail et mot de passe (Firebase Authentication)
-   et sauvegarde de l'état de chaque compte dans Cloud Firestore : users/{uid}. */
+   et sauvegarde de l'état de chaque compte dans Cloud Firestore : users/{uid}/apps/mijote
+   (projet Firebase commun « KMAUGER Apps » : le même compte sert pour toutes mes apps). */
 (function () {
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -58,7 +59,7 @@
   // sauvegarde différée : on n'écrit qu'après une petite pause, et jamais les caches de prix
   function makeSaver(uid) {
     let timer = null, last = '';
-    const ref = db.collection('users').doc(uid);
+    const ref = db.collection('users').doc(uid).collection('apps').doc('mijote');
     const flush = state => {
       const copy = Object.assign({}, state); delete copy.real; delete copy.insee;
       const json = JSON.stringify(copy); if (json === last) return; last = json;
@@ -78,7 +79,7 @@
     loading('On ouvre votre cuisine…');
     let state = null;
     try {
-      const snap = await db.collection('users').doc(user.uid).get();
+      const snap = await db.collection('users').doc(user.uid).collection('apps').doc('mijote').get();
       if (snap.exists && snap.data().state) state = JSON.parse(snap.data().state);
     } catch (e) { /* hors ligne : on repart du cache local de ce compte */ }
     started = true;

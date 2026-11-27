@@ -10,7 +10,7 @@ Menus de la semaine et liste de courses chiffrée avec de **vrais prix** de maga
 
 - `docs/` : le site (servi par GitHub Pages) (HTML, CSS, JavaScript sans build)
   - `app.js` : l’application · `data.js` : ingrédients et recettes · `gen.js` : générateur de recettes · `real.js` : prix réels · `auth.js` : connexion et synchronisation
-- `firebase.json`, `firestore.rules` : hébergement et règles de sécurité (chaque compte n’accède qu’à `users/{uid}`)
+- `firebase.json`, `firestore.rules` : hébergement et règles de sécurité (projet Firebase commun « KMAUGER Apps » : un seul compte pour toutes mes apps ; chaque compte n’accède qu’à `users/{uid}/…`, Mijote dans `users/{uid}/apps/mijote`)
 
 ## Déployer
 
