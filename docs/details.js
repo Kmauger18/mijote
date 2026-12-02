@@ -97,26 +97,30 @@ window.MJ_DETAILS = function (I) {
     if (left.length && out.length) out.splice(Math.max(0, out.length - 1), 0, 'Ajouter ' + left.map(([k, q]) => I[k].n.toLowerCase() + ' (' + qtyTxt(k, q * n) + ')').join(', ') + (r.type === 's' || r.type === 'd' ? '.' : ' et laisser cuire encore 2 à 3 min si besoin.'));
     return out;
   }
+  const FEM = /^(feta|mozzarella|butternut|salade|crème|semoule|aubergine|dinde|tomate|pâte|ricotta|courgette|carotte|mangue|patate|bûche|galette|polenta|viande|chapelure|farine)/i;
+  const art = k => { const nm = I[k].n.toLowerCase().replace(/\s*\(.*\)/, ''); return /^[aeiouyéèœh]/.test(nm) ? (/s$/.test(nm.split(' ')[0]) ? 'les ' : 'l’') : /^[^ ]+[sx]( |$)/.test(nm) ? 'les ' : FEM.test(nm) ? 'la ' : 'le '; };
   const FULL = () => window.MJ_FULL || {};
   const fill = (str, r, n) => str.replace(/\{(\w+)\}/g, (m, k) => { const e = r.ing.find(([x]) => x === k); return e && I[k] ? qtyTxt(k, e[1] * n) : ''; }).replace(/\s*\(\)/g, '');
   return function details(r, n) {
     n = n || 2;
     const F = FULL()[r.n];
-    const steps = F ? F.s.map(x => fill(x, r, n)) : enrich(r, n), text = steps.join(' ');
+    let fam = null;
+    if (!F && window.MJ_FAM) { try { fam = window.MJ_FAM(r, k => art(k) + I[k].n.toLowerCase().replace(/\s*\(.*\)/, '') + (r.ing.find(([x]) => x === k) ? ' (' + qtyTxt(k, r.ing.find(([x]) => x === k)[1] * n) + ')' : '')); } catch (e) { fam = null; } }
+    const steps = F ? F.s.map(x => fill(x, r, n)) : fam ? fam.map(x => fill(x, r, n).replace(/\s+/g, ' ').trim()).filter(Boolean) : enrich(r, n), text = steps.join(' ');
     let cook = 0; (text.match(/(\d+)\s*(?:à\s*(\d+)\s*)?min/g) || []).forEach(m => { const x = m.match(/(\d+)\s*(?:à\s*(\d+))?/); cook += +(x[2] || x[1]); });
     (text.match(/(\d+)\s*h\b(?:\s*(\d+))?/g) || []).forEach(m => { const x = m.match(/(\d+)\s*h(?:\s*(\d+))?/); cook += +x[1] * 60 + +(x[2] || 0); });
     cook = Math.min(cook, Math.round(r.t * .8));
     const prep = Math.max(5, r.t - cook);
-    const mise = r.ing.map(([k]) => PREP[k]).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i);
+    const mise = (F || fam) ? [] : r.ing.map(([k]) => PREP[k]).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i);
     const tools = TOOLS.filter(([re]) => re.test(text)).map(([, x]) => x);
     const tips = F && F.t ? F.t.concat(TIPS.filter(([re]) => re.test(r.n + ' ' + text)).map(([, t]) => t)).slice(0, 3) : TIPS.filter(([re]) => re.test(r.n + ' ' + text)).map(([, t]) => t).slice(0, 2);
     const keep = (KEEP_RE.find(([re]) => re.test(r.n)) || [0, KEEP[r.type] || KEEP.p])[1];
     const diff = r.t <= 25 && r.steps.length <= 4 ? 'Facile' : r.t <= 60 ? 'Moyen' : 'Élaboré';
     const salty = r.type === 'p' || r.type === 'e' || r.type === 'a';
-    if (!F && salty && !/rectifi|assaisonn|saler|poivrer/i.test(text)) {
+    if (!F && !fam && salty && !/rectifi|assaisonn|saler|poivrer/i.test(text)) {
       const last = steps[steps.length - 1] || '';
       if (/servir/i.test(last)) steps.splice(steps.length - 1, 0, 'Goûter et rectifier l’assaisonnement en sel et en poivre.'); else steps.push('Goûter, rectifier l’assaisonnement (sel, poivre) et servir aussitôt.');
     }
-    return { prep, cook, diff, mise, tools, tips, keep, steps, intro: F ? F.i : '', full: !!F };
+    return { prep, cook, diff, mise, tools, tips, keep, steps, intro: F ? F.i : '', full: !!(F || fam) };
   };
 };
