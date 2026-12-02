@@ -14,7 +14,7 @@
     const r = RB[id]; if (!r) return; ctx = ctx || {};
     if (!sheetCtx || sheetCtx.kind !== 'rec' || sheetCtx.id !== id) rp = ctx.ev ? (S.events.find(e => e.id === ctx.ev) || { guests: S.pers }).guests : S.pers;
     sheetCtx = Object.assign({ kind: 'rec', id }, ctx);
-    const det = DETAILS ? DETAILS(r) : { prep: r.t, cook: 0, diff: '', mise: [], tools: [], tips: [], keep: '', steps: r.steps };
+    const det = DETAILS ? DETAILS(r, rp * (ctx.ev ? 1 : ap())) : { prep: r.t, cook: 0, diff: '', mise: [], tools: [], tips: [], keep: '', steps: r.steps };
     const n = rp * (ctx.ev ? 1 : ap()), w = ctx.slot ? S.plan[ctx.slot] : null, fav = S.favs.includes(id);
     let bar;
     if (ctx.slot && w) bar = '<div class="row2"><button class="btn soft" data-act="swap" data-s="' + ctx.slot + '">' + ic.swap + 'Changer</button><button class="btn ' + (w.lock ? 'soft' : 'tom') + '" data-act="lock" data-s="' + ctx.slot + '">' + ic.lock + (w.lock ? 'Gardé' : 'Garder') + '</button></div>';
@@ -23,7 +23,7 @@
     const ingRow = ([k, q]) => { const x = I[k]; if (x.pl) return '<li><span class="pimg ph sm" style="background:' + mix(x.col, dark() ? '#1d1b18' : '#fff', .55) + '"></span><span>' + esc(x.n) + '</span><span class="note">au placard</span></li>'; const o = bestFor(k, q * n); return '<li>' + pimg(o, k, 'sm') + '<span>' + esc(x.n) + (o.prod ? '<small>' + prodLine(o) + '</small>' : '') + '</span><b>' + fmt(x.u, q * n) + '</b></li>'; };
     openSheet('<div class="hero">' + plate(r, true) + '<button class="ib" data-act="close" aria-label="Fermer">' + ic.back + '</button><button class="ib fv' + (fav ? ' on' : '') + '" data-act="fav" data-v="' + id + '" aria-label="' + (fav ? 'Retirer des favoris' : 'Ajouter aux favoris') + '">' + ic.heart + '</button></div>'
       + '<div class="rbody"><span class="slot s-' + ({ p: 'din', d: 'pdj', e: 'dej', s: 'ev', a: 'ap' }[r.type]) + '">' + TYPES[r.type] + (r.mine ? ' · Ma recette' : '') + '</span><h1>' + esc(r.n) + '</h1>'
-      + '<div class="facts"><div><span>Préparation</span><b>' + det.prep + ' min</b></div><div><span>Cuisson</span><b>' + (det.cook ? det.cook + ' min' : '—') + '</b></div><div><span>Difficulté</span><b>' + (det.diff || '—') + '</b></div><div><span>Coût</span><b>' + eur(dishCost(r, n)) + '</b></div></div>'
+      + (det.intro ? '<p class="intro">' + esc(det.intro) + '</p>' : '') + '<div class="facts"><div><span>Préparation</span><b>' + det.prep + ' min</b></div><div><span>Cuisson</span><b>' + (det.cook ? det.cook + ' min' : '—') + '</b></div><div><span>Difficulté</span><b>' + (det.diff || '—') + '</b></div><div><span>Coût</span><b>' + eur(dishCost(r, n)) + '</b></div></div>'
       + '<div class="rcols"><div><div class="bh"><h3>Ingrédients</h3><div class="step sm"><button data-act="rp" data-v="-1" aria-label="Moins de parts">−</button><b>' + rp + ' pers.</b><button data-act="rp" data-v="1" aria-label="Plus de parts">+</button></div></div><ul class="ing">' + r.ing.map(ingRow).join('') + '</ul>'
       + (det.tools.length ? '<h3>Ustensiles</h3><div class="chips">' + det.tools.map(t => '<span class="chip ro">' + t + '</span>').join('') + '</div>' : '') + '</div><div>'
       + (det.mise.length ? '<h3>' + ic.knife + 'Mise en place</h3><ul class="mise">' + det.mise.map(x => '<li>' + esc(x) + '.</li>').join('') + '</ul>' : '')

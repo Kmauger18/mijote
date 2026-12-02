@@ -430,3 +430,4 @@ b.big,.big{font-family:var(--hf);font-size:30px;font-weight:800;letter-spacing:-
 @media (min-width:1360px){.rgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (hover:hover){.meal:hover,.rc:hover,.qa:hover,.alt:hover,.idea:hover{box-shadow:var(--sh2)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.intro{font-size:16px;line-height:1.55;color:var(--ink2);margin:-4px 0 18px;max-width:70ch}

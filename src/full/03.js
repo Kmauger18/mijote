@@ -1,0 +1,177 @@
+Object.assign(window.MJ_FULL = window.MJ_FULL || {}, {
+'Poke bowl au saumon': { i: 'Le bol hawaïen : riz vinaigré tiède, saumon mariné, avocat et crudités croquantes.', s: [
+  'Rincez le riz ({riz}) plusieurs fois jusqu’à ce que l’eau soit claire, puis faites-le cuire 12 min à couvert dans 1,5 fois son volume d’eau. Laissez reposer 10 min, puis assaisonnez-le avec 1 cuillère de vinaigre de riz (ou de cidre) et une pincée de sucre et de sel.',
+  'Coupez le saumon ({saumon}) en cubes de 1,5 cm (retirez la peau). Mélangez-le avec 2 cuillères de sauce soja et quelques gouttes d’huile de sésame si vous en avez. Laissez mariner 10 min au frais.',
+  'Coupez l’avocat ({avocat}) en lamelles et le concombre ({concombre}) en fines rondelles.',
+  'Dans des bols, répartissez le riz tiède, puis disposez en sections le saumon, l’avocat et le concombre. Parsemez de graines de sésame et servez avec un peu de sauce soja.'],
+  t: ['Utilisez un saumon très frais (« qualité sashimi ») ; sinon, faites-le saisir 1 min de chaque côté avant de le couper.'] },
+'Tofu sauté aux légumes': { i: 'Un sauté végétarien au wok : tofu doré et croustillant, légumes croquants et sauce soja.', s: [
+  'Égouttez le tofu ({tofu}) et pressez-le 10 min entre deux torchons avec un poids dessus : il dorera beaucoup mieux. Coupez-le en cubes.',
+  'Faites cuire le riz ({riz}) 12 min à couvert.',
+  'Dans un wok bien chaud avec 2 cuillères d’huile, faites dorer le tofu 8 min en le retournant, jusqu’à ce que toutes les faces soient croustillantes. Réservez.',
+  'Faites sauter le brocoli ({brocoli}) en petits bouquets et la carotte ({carotte}) en rondelles fines 5 min à feu vif avec 2 cuillères d’eau.',
+  'Remettez le tofu, ajoutez 3 cuillères de sauce soja et 1 cuillère à café de sucre ou de miel. Faites sauter 1 min et servez sur le riz.'] },
+'Curry de pois chiches et épinards': { i: 'Un chana masala express, avec du lait de coco pour la douceur.', s: [
+  'Faites revenir un oignon haché dans 1 cuillère d’huile 5 min. Ajoutez 2 cuillères à café de curry ou de garam masala et remuez 1 min.',
+  'Ajoutez les tomates ({tomconc}) et laissez cuire 5 min.',
+  'Ajoutez les pois chiches égouttés ({poischiche}) et le lait de coco ({coco}). Salez et laissez mijoter 10 min.',
+  'Ajoutez les épinards ({epinard}) et laissez cuire 5 min de plus en remuant.',
+  'Servez avec le riz ({riz}) cuit 12 min à couvert, et un trait de citron.'] },
+'Curry de légumes': { i: 'Un curry végétarien doux et complet, à adapter aux légumes de saison.', s: [
+  'Épluchez et coupez les pommes de terre ({pdt}) et les carottes ({carotte}) en cubes de 2 cm, la courgette ({courgette}) en morceaux plus gros (elle cuit plus vite).',
+  'Dans une cocotte, faites chauffer 2 cuillères d’huile et ajoutez 2 cuillères à café de curry. Remuez 30 secondes.',
+  'Ajoutez pommes de terre et carottes, remuez pour les enrober, puis versez le lait de coco ({coco}) et un demi-verre d’eau. Salez.',
+  'Couvrez et laissez mijoter 15 min, ajoutez la courgette et poursuivez 10 min : les légumes doivent être tendres.',
+  'Servez avec le riz ({riz}).'] },
+'Soupe de lentilles corail et carottes': { i: 'Une soupe veloutée et nourrissante, légèrement épicée.', s: [
+  'Épluchez et coupez les carottes ({carotte}) en rondelles, hachez l’oignon ({oignon}).',
+  'Faites revenir l’oignon 4 min dans 1 cuillère d’huile, ajoutez 1 cuillère à café de cumin.',
+  'Ajoutez les carottes, les lentilles rincées ({lentcor}) et 1 litre de bouillon. Laissez cuire 20 min à frémissement.',
+  'Ajoutez le lait de coco ({coco}), mixez finement, salez, poivrez et servez avec un trait de citron.'] },
+'Minestrone': { i: 'La grande soupe italienne aux légumes, haricots et petites pâtes.', s: [
+  'Coupez la carotte ({carotte}), la courgette ({courgette}) et le poireau ({poireau}) en petits dés.',
+  'Faites-les revenir 5 min dans 2 cuillères d’huile d’olive.',
+  'Ajoutez les tomates ({tomconc}) et 1 litre de bouillon. Laissez cuire 15 min.',
+  'Ajoutez les petites pâtes ({pates}) et les haricots égouttés ({haricot}), cuisez encore 10 min.',
+  'Servez avec un filet d’huile d’olive, du parmesan et du basilic.'] },
+'Soupe à l’oignon gratinée': { i: 'La soupe des bistrots parisiens : oignons longuement caramélisés et croûtons gratinés.', s: [
+  'Émincez finement les oignons ({oignon}).',
+  'Dans une cocotte, faites-les fondre avec le beurre (30 g) à feu doux 30 à 40 min, en remuant souvent : ils doivent devenir bien bruns et sucrés, sans brûler. C’est cette étape qui donne tout le goût.',
+  'Saupoudrez d’1 cuillère de farine, remuez 1 min, puis versez 1 litre de bouillon chaud. Laissez mijoter 15 min. Salez, poivrez.',
+  'Préchauffez le gril du four. Faites griller les tranches de baguette ({baguette}).',
+  'Versez la soupe dans des bols allant au four, posez les croûtons, couvrez de fromage ({emmental}) et passez 5 min sous le gril jusqu’à ce que ce soit doré.'] },
+'Velouté de carottes au coco': { i: 'Un velouté doux et parfumé au gingembre.', s: [
+  'Épluchez et coupez les carottes ({carotte}) en rondelles, l’oignon ({oignon}) en morceaux. Râpez le gingembre ({gingembre}).',
+  'Faites revenir l’oignon et le gingembre 4 min dans 1 cuillère d’huile.',
+  'Ajoutez les carottes et couvrez de bouillon. Laissez cuire 20 min.',
+  'Ajoutez le lait de coco ({coco}), mixez longuement, salez et poivrez.'] },
+'Ramen express': { i: 'Un bol de nouilles dans un bouillon parfumé, avec un œuf mollet au jaune coulant.', s: [
+  'Faites cuire les œufs ({oeuf}) 6 min 30 dans l’eau bouillante, plongez-les dans l’eau glacée puis écalez-les.',
+  'Portez 50 cl de bouillon par personne à frémissement avec 2 cuillères de sauce soja, un morceau de gingembre et une gousse d’ail écrasée.',
+  'Ajoutez les champignons émincés ({champi}) et le poireau en fines rondelles ({poireau}), laissez cuire 5 min.',
+  'Faites cuire les nouilles ({nouille}) à part selon le paquet et répartissez-les dans de grands bols.',
+  'Versez le bouillon brûlant dessus, ajoutez les œufs coupés en deux.'] },
+'Pad thaï au poulet': { i: 'Le plat de rue thaïlandais : nouilles de riz sautées, sauce sucrée-salée, œuf et cacahuètes.', s: [
+  'Faites tremper ou cuire les nouilles de riz ({nouille}) selon le paquet, égouttez-les.',
+  'Mélangez la sauce : 3 cuillères de sauce soja, 1 de sucre, le jus du citron vert ({citron}).',
+  'Dans un wok très chaud avec 1 cuillère d’huile, faites sauter le poulet ({poulet}) en lanières 5 min. Ajoutez la carotte ({carotte}) en fins bâtonnets 2 min.',
+  'Poussez le tout sur le côté, cassez les œufs ({oeuf}) et brouillez-les 1 min.',
+  'Ajoutez les nouilles et la sauce, faites sauter 2 min. Servez avec des cacahuètes concassées et de la coriandre.'] },
+'Riz cantonais': { i: 'Le riz sauté du restaurant chinois, à faire avec du riz de la veille.', s: [
+  'Utilisez de préférence du riz cuit la veille et bien froid ({riz}) : il ne collera pas. Sinon, faites-le cuire et étalez-le pour qu’il refroidisse vite.',
+  'Battez les œufs ({oeuf}) et faites une omelette fine dans le wok. Roulez-la et coupez-la en lanières.',
+  'Dans le wok bien chaud avec 2 cuillères d’huile, faites sauter le riz 3 min en l’égrainant.',
+  'Ajoutez le jambon ({jambon}) en dés, les petits pois ({petitpois}) et 2 cuillères de sauce soja. Faites sauter 3 min.',
+  'Ajoutez l’omelette, mélangez et servez.'] },
+'Riz frit aux légumes': { i: 'Une version végétarienne du riz sauté, avec des légumes croquants.', s: [
+  'Préparez le riz ({riz}) la veille de préférence.',
+  'Coupez la carotte ({carotte}) en petits dés et faites-la sauter 4 min dans un wok chaud avec 2 cuillères d’huile.',
+  'Ajoutez les petits pois ({petitpois}) et le riz, faites sauter 3 min.',
+  'Poussez le riz sur le côté, brouillez les œufs ({oeuf}) 1 min puis mélangez avec 2 cuillères de sauce soja.'] },
+'Curry de crevettes au coco': { i: 'Un curry rapide et parfumé, les crevettes ajoutées à la fin pour rester tendres.', s: [
+  'Faites cuire le riz ({riz}) 12 min à couvert.',
+  'Faites revenir le poivron ({poivron}) en lanières 5 min dans 1 cuillère d’huile, ajoutez 2 cuillères à café de curry et remuez 1 min.',
+  'Versez le lait de coco ({coco}), salez et laissez frémir 5 min.',
+  'Ajoutez les crevettes ({crevette}) et laissez cuire 3 min seulement : elles sont prêtes dès qu’elles sont roses.',
+  'Servez avec le riz et un trait de citron vert.'] },
+'Pâtes aux crevettes et à l’ail': { i: 'Des pâtes à l’italienne, à l’huile d’olive, à l’ail et au citron.', s: [
+  'Faites cuire les pâtes ({pates}) al dente dans l’eau bouillante salée.',
+  'Dans une grande poêle, faites chauffer 3 cuillères d’huile d’olive à feu moyen avec l’ail émincé ({ail}) et une pincée de piment, 1 min sans le colorer.',
+  'Ajoutez les crevettes ({crevette}) et faites-les sauter 2 à 3 min jusqu’à ce qu’elles soient roses.',
+  'Ajoutez les pâtes égouttées, une louche d’eau de cuisson, le zeste et le jus du citron ({citron}). Mélangez 1 min et servez avec du persil.'] },
+'Poisson pané maison et purée': { i: 'Du poisson pané croustillant comme à la cantine, en bien meilleur.', s: [
+  'Faites cuire les pommes de terre ({pdt}) 20 min dans l’eau salée, puis écrasez-les avec le lait chaud ({lait}) et une noix de beurre.',
+  'Coupez le cabillaud ({cabillaud}) en morceaux, séchez-les bien. Passez-les dans la farine, l’œuf battu ({oeuf}) puis la chapelure ({chapelure}).',
+  'Faites-les dorer dans une poêle avec 3 cuillères d’huile, 3 min de chaque côté à feu moyen-vif.',
+  'Égouttez sur du papier absorbant et servez avec la purée et un quartier de citron.'] },
+'Cabillaud au coco et riz': { i: 'Un poisson doux dans une sauce coco-tomate parfumée.', s: [
+  'Faites cuire le riz ({riz}) 12 min à couvert.',
+  'Dans une sauteuse, faites revenir la tomate ({tomate}) en dés 3 min avec 1 cuillère à café de curry.',
+  'Ajoutez le lait de coco ({coco}), salez et portez à frémissement.',
+  'Posez le cabillaud ({cabillaud}) dans la sauce, couvrez et laissez pocher 8 à 10 min à feu doux : la chair doit être blanche et se détacher en lamelles.',
+  'Servez avec le riz et de la coriandre.'] },
+'Lasagnes saumon et épinards': { i: 'Des lasagnes blanches, délicates, au saumon et aux épinards.', s: [
+  'Préchauffez le four à 180 °C (th. 6).',
+  'Faites cuire les épinards ({epinard}) 5 min à la poêle et pressez-les pour retirer l’eau.',
+  'Mélangez la crème ({creme}) et le lait ({lait}), salez, poivrez, muscadez.',
+  'Coupez le saumon ({saumon}) en petits cubes.',
+  'Dans un plat, alternez feuilles de lasagne ({lasagne}), épinards, saumon et sauce. Terminez par de la sauce.',
+  'Enfournez 35 min et laissez reposer 10 min.'] },
+'Burritos au bœuf': { i: 'Des burritos généreux, roulés et dorés à la poêle.', s: [
+  'Faites cuire le riz ({riz}) 12 min.',
+  'Faites dorer le bœuf ({boeuf}) 5 min à la poêle avec 1 cuillère à café de cumin et de paprika. Ajoutez les haricots égouttés ({haricot}) et 3 cuillères d’eau, laissez cuire 5 min.',
+  'Garnissez chaque tortilla ({tortilla}) de riz, de viande et de fromage ({emmental}). Repliez les côtés puis roulez bien serré.',
+  'Faites dorer les burritos 2 min de chaque côté dans une poêle sèche, côté fermeture en dessous d’abord.'] },
+'Enchiladas végétariennes': { i: 'Des tortillas farcies aux haricots, nappées de sauce tomate et gratinées.', s: [
+  'Préchauffez le four à 200 °C (th. 6-7).',
+  'Faites revenir le poivron ({poivron}) en dés 5 min, ajoutez les haricots ({haricot}), la moitié de la sauce tomate ({tomconc}), du cumin, sel et poivre. Laissez cuire 5 min.',
+  'Garnissez et roulez les tortillas ({tortilla}), rangez-les dans un plat.',
+  'Nappez du reste de sauce tomate, couvrez de fromage ({emmental}) et enfournez 15 à 20 min.'] },
+'Quesadillas poulet fromage': { i: 'Des tortillas croustillantes au fromage fondant.', s: [
+  'Faites cuire le poulet ({poulet}) en lanières 6 min à la poêle avec le poivron ({poivron}) émincé, du paprika et du sel.',
+  'Sur une moitié de chaque tortilla ({tortilla}), répartissez fromage ({emmental}) et garniture, puis repliez.',
+  'Faites dorer 2 min de chaque côté dans une poêle sèche à feu moyen, en appuyant avec la spatule.',
+  'Coupez en triangles et servez avec de la crème ou du guacamole.'] },
+'Röstis et salade': { i: 'Des galettes de pommes de terre râpées, croustillantes et dorées.', s: [
+  'Épluchez et râpez les pommes de terre ({pdt}) avec une grosse râpe. Pressez-les fortement dans un torchon pour retirer l’eau.',
+  'Mélangez-les avec l’œuf ({oeuf}), la farine ({farine}), sel et poivre.',
+  'Faites chauffer 3 cuillères d’huile dans une poêle. Déposez des petits tas de pâte et aplatissez-les.',
+  'Faites cuire 4 min de chaque côté à feu moyen, jusqu’à ce qu’ils soient bien dorés. Égouttez sur du papier absorbant.',
+  'Servez avec la salade ({salade}).'] },
+'Œufs cocotte aux épinards': { i: 'Des œufs cuits au four dans la crème, à manger avec des mouillettes.', s: [
+  'Préchauffez le four à 180 °C (th. 6).',
+  'Faites cuire les épinards ({epinard}) 5 min à la poêle, pressez-les et salez.',
+  'Beurrez des ramequins, répartissez les épinards, cassez un œuf ({oeuf}) dans chacun et ajoutez une cuillère de crème ({creme}). Salez, poivrez.',
+  'Placez les ramequins dans un plat rempli d’eau chaude à mi-hauteur (bain-marie) et enfournez 10 à 12 min : le blanc doit être pris et le jaune coulant.',
+  'Servez avec des mouillettes de pain grillé ({paindemie}).'] },
+'Frittata courgettes et feta': { i: 'L’omelette épaisse italienne, finie au four.', s: [
+  'Préchauffez le four à 180 °C (th. 6).',
+  'Coupez la courgette ({courgette}) en fines rondelles et faites-la dorer 6 min dans une poêle allant au four avec 1 cuillère d’huile.',
+  'Battez les œufs ({oeuf}) avec du poivre et un peu de sel, versez-les sur la courgette et émiettez la feta ({feta}).',
+  'Laissez prendre 3 min à feu doux, puis enfournez 10 min jusqu’à ce que le dessus soit pris et doré.',
+  'Servez tiède avec la salade ({salade}).'] },
+'Gratin de chou-fleur': { i: 'Le chou-fleur fondant sous une béchamel gratinée.', s: [
+  'Préchauffez le four à 200 °C (th. 6-7). Détaillez le chou-fleur ({choufleur}) en bouquets et faites-le cuire 8 min dans l’eau bouillante salée. Égouttez bien.',
+  'Préparez une béchamel : faites fondre le beurre (25 g), ajoutez la farine ({farine}), fouettez 1 min, puis versez le lait ({lait}) en fouettant jusqu’à épaississement. Salez, muscadez.',
+  'Mettez le chou-fleur dans un plat, nappez de béchamel et parsemez de fromage ({emmental}).',
+  'Enfournez 20 à 25 min jusqu’à ce que le dessus soit doré.'] },
+'Ratatouille et riz': { i: 'La ratatouille provençale : chaque légume revenu séparément, puis mijoté ensemble.', s: [
+  'Coupez l’aubergine ({aubergine}), les courgettes ({courgette}), le poivron ({poivron}) en dés de 2 cm et l’oignon ({oignon}) en lamelles.',
+  'Faites revenir chaque légume séparément dans une poêle avec de l’huile d’olive, 5 min à feu vif : ils doivent colorer sans cuire complètement. Salez au fur et à mesure.',
+  'Rassemblez tout dans une cocotte avec les tomates ({tomate}) en dés, de l’ail, du thym et du laurier.',
+  'Laissez mijoter 30 min à feu doux à couvert, puis 10 min à découvert.',
+  'Servez avec le riz ({riz}) cuit 12 min à couvert.'] },
+'Couscous végétarien': { i: 'Un couscous de légumes aux pois chiches, parfumé au ras-el-hanout.', s: [
+  'Faites revenir l’oignon ({oignon}) émincé 5 min dans 2 cuillères d’huile avec 1 cuillère de ras-el-hanout.',
+  'Ajoutez les carottes ({carotte}) en tronçons et 1 litre d’eau salée. Laissez cuire 15 min.',
+  'Ajoutez la courgette ({courgette}) et les pois chiches ({poischiche}), poursuivez 10 min.',
+  'Préparez la semoule ({semoule}) : même volume d’eau bouillante salée, 5 min à couvert, puis égrainez avec un peu de beurre.',
+  'Servez la semoule avec les légumes et le bouillon.'] },
+'Falafels maison et pita': { i: 'Des falafels croustillants aux pois chiches, dans un pain pita avec sauce yaourt.', s: [
+  'Mixez les pois chiches égouttés ({poischiche}) avec l’oignon ({oignon}), 1 cuillère à café de cumin et de coriandre, sel, poivre et la farine ({farine}), sans faire une purée trop fine.',
+  'Formez des boulettes aplaties de la taille d’une noix. Laissez-les raffermir 15 min au frais.',
+  'Faites-les dorer dans une poêle avec 4 cuillères d’huile, 3 min de chaque côté à feu moyen.',
+  'Mélangez le yaourt ({yaourt}) avec du sel et un peu de citron.',
+  'Garnissez les pitas ({pita}) réchauffées de falafels, de tomate ({tomate}) et de sauce yaourt.'] },
+'Kebab maison au poulet': { i: 'Un kebab fait maison, avec du poulet mariné aux épices et une sauce blanche.', s: [
+  'Coupez le poulet ({poulet}) en fines lanières. Faites-le mariner 15 min avec 1 cuillère d’huile, paprika, cumin, ail, sel et poivre.',
+  'Faites-le dorer à feu vif dans une poêle 6 à 8 min.',
+  'Préparez la sauce blanche : yaourt ({yaourt}), ail râpé, sel, poivre, un peu de citron.',
+  'Réchauffez les pitas ({pita}), garnissez-les de salade ({salade}), de tomate ({tomate}), de poulet et de sauce.'] },
+'Spaghetti ail et huile': { i: 'L’aglio e olio : le plat de minuit des Italiens, avec seulement de l’ail, de l’huile et du piment.', s: [
+  'Faites cuire les spaghetti ({pates}) al dente dans l’eau bouillante salée.',
+  'Pendant ce temps, faites chauffer doucement 4 cuillères d’huile d’olive avec l’ail ({ail}) émincé et une pincée de piment, 3 min à feu doux : l’ail doit juste blondir, pas brûler (il deviendrait amer).',
+  'Ajoutez les pâtes égouttées et une louche d’eau de cuisson, mélangez vivement 1 min pour lier la sauce.',
+  'Parsemez de persil ({persil}) ciselé et servez.'] },
+'Mac and cheese': { i: 'Les macaronis au fromage à l’américaine, crémeux et gratinés.', s: [
+  'Préchauffez le four à 200 °C (th. 6-7). Faites cuire les pâtes ({pates}) 2 min de moins que le paquet.',
+  'Préparez une béchamel : faites fondre le beurre (25 g), ajoutez la farine ({farine}), puis le lait ({lait}) en fouettant jusqu’à épaississement.',
+  'Hors du feu, ajoutez les deux tiers du fromage ({emmental}) et une cuillère de moutarde. Salez, poivrez.',
+  'Mélangez avec les pâtes, versez dans un plat, couvrez du reste de fromage et enfournez 15 min jusqu’à ce que ce soit doré.'] },
+'Pommes de terre sautées, lardons et œuf': { i: 'Un plat de campagne simple : pommes de terre dorées, lardons et œuf au plat.', s: [
+  'Épluchez les pommes de terre ({pdt}) et coupez-les en dés de 2 cm. Faites-les précuire 8 min à l’eau bouillante salée, égouttez.',
+  'Faites dorer les lardons ({lardons}) à sec dans une grande poêle 5 min, réservez.',
+  'Dans la graisse des lardons, avec 1 cuillère d’huile, faites dorer les pommes de terre 15 min à feu moyen-vif en remuant de temps en temps.',
+  'Remettez les lardons. Dans une autre poêle, faites cuire les œufs au plat ({oeuf}) 3 min.',
+  'Servez avec la salade ({salade}).'] }
+});

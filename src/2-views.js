@@ -154,7 +154,7 @@
   /* ----- Courses ----- */
   const SRC = { perso: ['perso', 'Votre prix'], produit: ['real', 'Prix relevé en magasin'], enseigne: ['real', 'Prix au kilo relevé'], produitfr: ['fr', 'Prix relevé en France'], france: ['fr', 'Moyenne en France'], insee: ['fr', 'Prix moyen INSEE'], estime: ['est', 'Prix estimé'] };
   const srcTag = o => { const s = SRC[o.src]; return s ? '<span class="tagsrc ' + s[0] + '">' + s[1] + (o.prod && o.prod.date ? ' · ' + moisFr(o.prod.date.slice(0, 7)) : o.mois ? ' · ' + moisFr(o.mois) : '') + '</span>' : ''; };
-  const pimg = (o, k, cls) => o && o.prod && o.prod.img ? '<img class="pimg ' + (cls || '') + '" src="' + esc(o.prod.img) + '" alt="' + esc(o.prod.name) + '" loading="lazy" referrerpolicy="no-referrer">' : '<span class="pimg ph ' + (cls || '') + '" style="background:' + mix(I[k].col, dark() ? '#1d1b18' : '#ffffff', .55) + '">' + esc(I[k].n.charAt(0)) + '</span>';
+  const pimg = (o, k, cls) => o && o.prod && o.prod.img ? '<img class="pimg ' + (cls || '') + '" src="' + esc(o.prod.img) + '" alt="' + esc(o.prod.name) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">' : '<span class="pimg ph ' + (cls || '') + '" style="background:' + mix(I[k].col, dark() ? '#1d1b18' : '#ffffff', .55) + '">' + esc(I[k].n.charAt(0)) + '</span>';
   const prodLine = o => o && o.prod ? esc(o.prod.name) + (o.prod.brand ? ' · ' + esc(o.prod.brand) : '') + ' · ' + sizeLbl(o.prod.unit, o.prod.size) : '';
   let shopBy = 'store';
   function shopRows() {
