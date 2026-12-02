@@ -61,7 +61,7 @@
     let timer = null, last = '';
     const ref = db.collection('users').doc(uid).collection('apps').doc('mijote');
     const flush = state => {
-      const copy = Object.assign({}, state); delete copy.real; delete copy.insee;
+      const copy = Object.assign({}, state); delete copy.real; delete copy.insee; delete copy.prod;
       const json = JSON.stringify(copy); if (json === last) return; last = json;
       const el = document.getElementById('syncstate'); if (el) el.textContent = 'Enregistrement…';
       ref.set({ state: json, updated: firebase.firestore.FieldValue.serverTimestamp(), v: 2 }, { merge: true })
@@ -71,6 +71,59 @@
     let pending = null;
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && pending) { clearTimeout(timer); flush(pending); pending = null; } });
     return state => { pending = state; clearTimeout(timer); timer = setTimeout(() => { flush(pending); pending = null; }, 1200); };
+  }
+
+  /* ----- foyers partagés : foyers/{id} (membres, état commun) et codes/{CODE} -> id ----- */
+  const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const newCode = () => { const a = new Uint32Array(6); crypto.getRandomValues(a); return Array.from(a, x => ALPHA[x % ALPHA.length]).join(''); };
+  const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  function foyerApi(user) {
+    const F = db.collection('foyers'), C = db.collection('codes'), TS = () => firebase.firestore.FieldValue.serverTimestamp();
+    const me = user.email || 'Membre';
+    let saveT = {}, unsub = null;
+    return {
+      async create(name, state) {
+        const ref = F.doc(); let code = '';
+        for (let i = 0; i < 5; i++) { code = newCode(); const c = await C.doc(code).get(); if (!c.exists) break; }
+        await ref.set({ name, code, owner: user.uid, members: [user.uid], names: { [user.uid]: me }, state: JSON.stringify(state), by: user.uid, updated: TS() });
+        await C.doc(code).set({ fid: ref.id, owner: user.uid });
+        return { id: ref.id, name, code };
+      },
+      async join(code) {
+        code = normCode(code); if (code.length < 6) throw new Error('code');
+        const c = await C.doc(code).get(); if (!c.exists) throw new Error('code');
+        const fid = c.data().fid;
+        await F.doc(fid).update({ members: firebase.firestore.FieldValue.arrayUnion(user.uid), ['names.' + user.uid]: me, joinWith: code });
+        const d = (await F.doc(fid).get()).data();
+        return { id: fid, name: d.name, code: d.code, state: d.state ? JSON.parse(d.state) : null };
+      },
+      async info(fid) { const d = (await F.doc(fid).get()).data(); return d ? { name: d.name, code: d.code, owner: d.owner, members: d.members.map(u => ({ uid: u, name: (d.names || {})[u] || 'Membre', me: u === user.uid })) } : null; },
+      async load(fid) { const d = (await F.doc(fid).get()).data(); return d && d.state ? JSON.parse(d.state) : null; },
+      save(fid, state) {
+        clearTimeout(saveT[fid]);
+        saveT[fid] = setTimeout(() => { F.doc(fid).update({ state: JSON.stringify(state), by: user.uid, updated: TS() }).catch(() => { }); }, 700);
+      },
+      listen(fid, cb) {
+        if (unsub) { unsub(); unsub = null; } if (!fid) return;
+        unsub = F.doc(fid).onSnapshot(sn => { const d = sn.data(); if (!d) { cb(null, true); return; } if (sn.metadata.hasPendingWrites || d.by === user.uid) return; try { cb(JSON.parse(d.state), false, d); } catch (e) { } }, () => cb(null, true));
+      },
+      async rename(fid, name) { await F.doc(fid).update({ name }); },
+      async newCode(fid) {
+        const d = (await F.doc(fid).get()).data(), code = newCode();
+        await C.doc(code).set({ fid, owner: user.uid });
+        await F.doc(fid).update({ code });
+        if (d && d.code && d.owner === user.uid) C.doc(d.code).delete().catch(() => { });
+        return code;
+      },
+      async leave(fid) {
+        const d = (await F.doc(fid).get()).data(); if (!d) return;
+        if (d.members.length <= 1 && d.owner === user.uid) { await C.doc(d.code).delete().catch(() => { }); await F.doc(fid).delete(); return; }
+        const names = Object.assign({}, d.names); delete names[user.uid];
+        const upd = { members: firebase.firestore.FieldValue.arrayRemove(user.uid), names };
+        if (d.owner === user.uid) upd.owner = d.members.find(u => u !== user.uid);
+        await F.doc(fid).update(upd);
+      }
+    };
   }
 
   auth.onAuthStateChanged(async user => {
@@ -83,6 +136,6 @@
       if (snap.exists && snap.data().state) state = JSON.parse(snap.data().state);
     } catch (e) { /* hors ligne : on repart du cache local de ce compte */ }
     started = true;
-    window.MJ_START({ uid: user.uid, email: user.email, state, save: makeSaver(user.uid), logout: () => auth.signOut().then(() => location.reload()) });
+    window.MJ_START({ uid: user.uid, email: user.email, state, save: makeSaver(user.uid), foyer: foyerApi(user), logout: () => auth.signOut().then(() => location.reload()) });
   });
 })();

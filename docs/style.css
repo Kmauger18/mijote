@@ -447,3 +447,17 @@ b.big,.big{font-family:var(--hf);font-size:30px;font-weight:800;letter-spacing:-
 .tmr b{font-family:var(--hf);font-size:20px;font-variant-numeric:tabular-nums}.tmr.done{background:var(--leaf);animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.6}}
 .ing.cooking li{padding:8px 14px}
+/* foyers */
+.fchip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px 6px 10px;border-radius:999px;background:var(--surf);font-size:13.5px;font-weight:600;color:var(--ink2);max-width:100%}
+.fchip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fchip .i{width:16px;height:16px}.fchip i{font-style:normal;font-size:11px;opacity:.7}
+.fchip.shared{background:var(--plums);color:var(--plum)}
+.foy .fic{width:44px;height:44px;border-radius:14px;background:var(--surf);display:grid;place-items:center;flex:none}
+.foy.on{outline:2px solid var(--leaf)}.foy.on .fic{background:var(--leafs);color:var(--leaf)}
+.codebox{background:var(--plums);border-radius:18px;padding:16px;text-align:center}
+.codebox b{display:block;font-family:var(--hf);font-size:40px;letter-spacing:.18em;margin:4px 0 10px;color:var(--plum)}
+.codebox .row2{margin:0}
+.inp.code{font-family:var(--hf);font-size:30px;letter-spacing:.3em;text-align:center;text-transform:uppercase;min-height:64px}
+.lnk.code{font-family:var(--hf);letter-spacing:.12em;font-size:17px}
+.welcome .btn.soft{margin-top:10px;max-width:380px}
+.sh .li>span:first-child{display:inline-flex;align-items:center;gap:8px}

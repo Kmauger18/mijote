@@ -1,7 +1,7 @@
 #!/bin/sh
 # assemble l'application et les données de prix
 cd "$(dirname "$0")/.."
-cat src/1-core.js src/2-views.js src/3-sheets.js src/4-live.js src/5-actions.js > docs/app.js
+cat src/1-core.js src/2-views.js src/3-sheets.js src/4-live.js src/4b-foyer.js src/5-actions.js > docs/app.js
 cat src/full/*.js src/fam.js > docs/full.js
 python3 - <<'PY'
 import json

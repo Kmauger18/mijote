@@ -1,11 +1,35 @@
 rules_version = '2';
 // Projet Firebase commun « KMAUGER Apps » (Scriptorium, Mijote et les apps à venir).
 // Même fichier dans chaque dépôt (Scriptorium, Mijote…) : ce sont les règles uniques du projet.
-// Chaque utilisateur connecté ne peut lire et écrire que ses propres données : users/{son uid}/…
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    // Données privées : chaque compte ne lit et n'écrit que users/{son uid}/…
     match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Mijote — foyers partagés : seuls les membres lisent et modifient le foyer.
+    // On rejoint un foyer uniquement avec son code (joinWith == code) et en s'ajoutant soi-même.
+    match /foyers/{fid} {
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid
+                    && request.resource.data.members == [request.auth.uid];
+      allow update: if signedIn() && (
+        request.auth.uid in resource.data.members
+        || (request.resource.data.joinWith == resource.data.code
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'names', 'joinWith'])
+            && request.resource.data.members.hasAll(resource.data.members)
+            && request.resource.data.members.removeAll(resource.data.members).hasOnly([request.auth.uid])));
+      allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+    }
+
+    // Codes de partage : lecture d'un code précis seulement (pas de liste), géré par son créateur
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.owner == request.auth.uid;
     }
   }
 }

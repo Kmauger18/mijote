@@ -22,7 +22,7 @@ window.MJ_START = function (cloud) {
   const defSel = () => { const o = {}; for (let d = 0; d < 7; d++) o[d + '-din'] = true; return o; };
   const DEF = { v: 3, myRecipes: [], myIngr: {}, myPrices: {}, real: null, insee: null, prod: null, autoSync: true, share: null, done: false, onb: 0, pers: 2, sel: null, stores: ['E.Leclerc'], minSave: .2,
     budget: 50, budgetSet: false, diet: 'tout', excl: [], ban: [], want: [], likes: [], maxT: 0, appetite: 1, fill: true, nagOff: 0, plan: {}, events: [], view: null, period: { mode: '7', from: null, to: null },
-    checked: {}, custom: [], fridge: [], fridgeBuy: true, tab: 'home', dirty: false, favs: [] };
+    checked: {}, custom: [], fridge: [], fridgeBuy: true, tab: 'home', dirty: false, favs: [], foyers: [], active: null, home: null };
   let S;
   let localCache = {}; try { localCache = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { }
   if (cloud && cloud.state) {
@@ -53,7 +53,7 @@ window.MJ_START = function (cloud) {
       if (!Object.keys(S.sel).length) S.sel = defSel();
     }
     delete S.meals; delete S.days;
-    ['excl', 'ban', 'want', 'likes', 'events', 'fridge', 'favs', 'custom'].forEach(k => { S[k] = Array.isArray(S[k]) ? S[k].slice() : []; });
+    ['excl', 'ban', 'want', 'likes', 'events', 'fridge', 'favs', 'custom', 'foyers'].forEach(k => { S[k] = Array.isArray(S[k]) ? S[k].slice() : []; });
     if (!(S.appetite > 0)) S.appetite = 1;
     if (!Array.isArray(S.stores) || !S.stores.length) S.stores = [S.store && STORES[S.store] ? S.store : 'E.Leclerc'];
     delete S.store;
@@ -83,7 +83,8 @@ window.MJ_START = function (cloud) {
   }
   loadMine();
   let prevPlan = null, sheetCtx = null, toastT = 0;
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } if (cloud && cloud.save) cloud.save(S); };
+  let onSave = null;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } if (cloud && cloud.save) cloud.save(S); if (onSave) onSave(); };
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const eur = v => v.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
@@ -361,7 +362,7 @@ window.MJ_START = function (cloud) {
   const packLabel = x => x.u === 'pc' ? (x.pq > 1 ? x.packs + ' × ' + x.pq + ' pièces' : x.packs + ' pièce' + (x.packs > 1 ? 's' : '')) : x.packs + ' × ' + fmt(x.u, x.pq);
 
   /* =================== écrans =================== */
-  const head = (eyebrow, title, acts) => '<header class="hd"><div><p class="eyebrow">' + eyebrow + '</p><h1>' + title + '</h1></div><div class="hd-act">' + (acts || '') + '<button class="ib av" data-act="tab" data-v="prefs" aria-label="Profil et réglages">' + ic.user + '</button></div></header>';
+  const head = (eyebrow, title, acts) => '<header class="hd"><div><p class="eyebrow">' + eyebrow + '</p><h1>' + title + '</h1><button class="fchip' + (S.active ? ' shared' : '') + '" data-act="foyers" aria-label="Changer de foyer">' + ic.home + '<span>' + esc(foyerName()) + '</span>' + (S.active ? ic.users : '') + '<i>▾</i></button></div><div class="hd-act">' + (acts || '') + '<button class="ib av" data-act="tab" data-v="prefs" aria-label="Profil et réglages">' + ic.user + '</button></div></header>';
   const thumb = (r, cls) => '<div class="th ' + (cls || '') + '">' + plate(r) + '</div>';
   const meta = (r, pers) => '<span>' + ic.clock + r.t + ' min</span><span>' + eur(dishCost(r, pers)) + '</span>';
   function mealCard(slot) {
@@ -583,7 +584,10 @@ window.MJ_START = function (cloud) {
   const storeChips = () => '<div class="chips">' + Object.keys(STORES).map(s => { const i = S.stores.indexOf(s); return '<button class="chip st" data-act="tstore" data-v="' + s + '" aria-pressed="' + (i >= 0) + '">' + (i === 0 ? '★ ' : '') + esc(s) + '</button>'; }).join('') + '</div>';
   function vPrefs() {
     const sec = (t, body) => '<section class="sec card"><h3>' + t + '</h3>' + body + '</section>';
+    const fy = activeF();
     return '<div class="scr">' + head(cloud && cloud.email ? esc(cloud.email) : 'Sur cet appareil', 'Profil') + '<div class="prefs">'
+      + sec('Mes foyers', '<div class="li"><span>Foyer actuel</span><b>' + esc(foyerName()) + '</b></div>' + (fy ? '<div class="li"><span>Code de partage</span><button class="lnk code" data-act="fmanage">' + esc(fy.code || '······') + '</button></div>' : '<p class="note">Créez un foyer pour partager le planning, les courses et le frigo avec d’autres personnes, ou rejoignez-en un avec son code. C’est facultatif.</p>')
+        + '<div class="row2"><button class="btn soft" data-act="foyers">' + ic.home + 'Changer de foyer</button>' + (fy ? '<button class="btn soft" data-act="fmanage">' + ic.users + 'Partager / gérer</button>' : '<button class="btn soft" data-act="fjoin">' + ic.users + 'J’ai un code</button>') + '</div>' + (fy ? '' : '<button class="btn soft" data-act="fnew">' + ic.plus + 'Créer un foyer</button>'))
       + sec('Foyer', '<div class="li"><span>Personnes</span><div class="step"><button data-act="inc" data-v="-1" aria-label="Moins">−</button><b>' + S.pers + '</b><button data-act="inc" data-v="1" aria-label="Plus">+</button></div></div><div class="blk"><b>Repas habituels</b>' + grid() + '</div>')
       + sec('Mes magasins', '<p class="note">Choisissez une ou plusieurs enseignes. Mijote compare les prix et met chaque article dans le magasin où il est le moins cher. ★ = votre magasin principal (le premier choisi).</p>' + storeChips()
         + '<div class="blk"><div class="row2 ctr"><span>Changer de magasin si l’économie dépasse</span><b id="msv">' + eur(S.minSave) + '</b></div><input type="range" class="range" data-k="minSave" min="0" max="2" step=".1" value="' + S.minSave + '" aria-label="Économie minimale"><p class="note">Évite de courir dans un autre magasin pour quelques centimes.</p></div>')
@@ -606,7 +610,7 @@ window.MJ_START = function (cloud) {
     const st = S.onb;
     if (st === 0) {
       const demo = R.find(r => r.n === 'Saumon, riz et brocoli') || R[0];
-      return '<div class="onb welcome"><div class="art">' + plate(demo, true) + '</div><div class="brand"><span class="navlogo"></span>Mijote</div><h1>Qu’est-ce qu’on mange ?</h1><p class="lead">Vos repas planifiés sur le calendrier, une liste de courses avec les vrais prix de vos magasins, et des idées pour finir le frigo.</p><button class="btn tom" data-act="next">Commencer</button></div>';
+      return '<div class="onb welcome"><div class="art">' + plate(demo, true) + '</div><div class="brand"><span class="navlogo"></span>Mijote</div><h1>Qu’est-ce qu’on mange ?</h1><p class="lead">Vos repas planifiés sur le calendrier, une liste de courses avec les vrais prix de vos magasins, et des idées pour finir le frigo.</p><button class="btn tom" data-act="next">Commencer</button>' + (cloud ? '<button class="btn soft" data-act="fjoin">' + ic.users + 'J’ai un code de foyer</button><p class="hint">Quelqu’un vous a invité ? Entrez son code pour retrouver directement ses repas et sa liste de courses.</p>' : '') + '</div>';
     }
     if (st === ONB) return '<div class="onb"><div class="cook"><div class="pot"></div><h1>On compose vos repas…</h1><p class="note">Recettes, budget et liste de courses</p></div></div>';
     let body = '', can = true;
@@ -1084,6 +1088,127 @@ window.MJ_START = function (cloud) {
     } catch (err) { e.textContent = err.message === 'Failed to fetch' ? 'Pas de connexion internet.' : err.message === 'photo' ? 'La photo n’a pas pu être envoyée.' : 'Open Prices a refusé ce prix : ' + err.message.replace(/^prix /, ''); b.disabled = false; b.textContent = 'Envoyer à Open Prices'; }
   }
 
+  /* =================== foyers : plusieurs foyers, partagés par code =================== */
+  // ce qui appartient au foyer (partagé) ; le reste (favoris, compte Open Prices, onglet…) reste personnel
+  const HK = ['plan', 'events', 'checked', 'custom', 'fridge', 'fridgeBuy', 'pers', 'sel', 'budget', 'budgetSet', 'stores', 'minSave', 'diet', 'excl', 'ban', 'want', 'likes', 'maxT', 'appetite', 'fill', 'dirty', 'period', 'myRecipes', 'myIngr', 'myPrices'];
+  const FY = cloud && cloud.foyer;
+  const pickH = () => { const o = {}; HK.forEach(k => { o[k] = S[k]; }); return JSON.parse(JSON.stringify(o)); };
+  function normH() {
+    ['excl', 'ban', 'want', 'likes', 'events', 'fridge', 'custom', 'myRecipes'].forEach(k => { if (!Array.isArray(S[k])) S[k] = []; });
+    ['plan', 'checked', 'myIngr', 'myPrices'].forEach(k => { if (!S[k] || typeof S[k] !== 'object' || Array.isArray(S[k])) S[k] = {}; });
+    if (!S.sel || !Object.keys(S.sel).length) S.sel = defSel();
+    if (!Array.isArray(S.stores) || !S.stores.length) S.stores = ['E.Leclerc'];
+    if (!S.period || !S.period.mode) S.period = { mode: '7' };
+    if (!(S.pers > 0)) S.pers = 2; if (!(S.budget > 0)) S.budget = 50; if (!(S.appetite > 0)) S.appetite = 1;
+  }
+  let lastH = '', remoteWaiting = null;
+  function applyH(h) { if (!h) return; HK.forEach(k => { if (h[k] !== undefined) S[k] = JSON.parse(JSON.stringify(h[k])); }); normH(); loadMine(); resetPrices(); lastH = JSON.stringify(pickH()); }
+  const activeF = () => S.active ? S.foyers.find(f => f.id === S.active) : null;
+  const foyerName = () => activeF() ? activeF().name : 'Chez moi';
+  // à chaque sauvegarde : on envoie au foyer actif seulement ce qui a changé
+  onSave = () => { if (!FY || !S.active) return; const j = JSON.stringify(pickH()); if (j === lastH) return; lastH = j; FY.save(S.active, JSON.parse(j)); };
+  const editing = () => { const a = document.activeElement; return a && a.matches('input:not([type=checkbox]):not([type=range]),textarea,select'); };
+  function listenActive() {
+    if (!FY) return;
+    FY.listen(S.active, (st, gone) => {
+      if (gone) { const f = activeF(); S.foyers = S.foyers.filter(x => x.id !== S.active); toast('Vous ne faites plus partie du foyer « ' + (f ? f.name : '') + ' »'); switchTo(null); return; }
+      applyH(st); if (editing() || cook) { remoteWaiting = true; return; } render(); rerenderSheet(); toast('Foyer mis à jour par un autre membre');
+    });
+  }
+  document.addEventListener('focusout', () => setTimeout(() => { if (remoteWaiting && !editing()) { remoteWaiting = null; render(); } }, 50));
+  async function switchTo(id) {
+    id = id || null;
+    if (id === S.active) return;
+    try {
+      let next = null;
+      if (id) { next = await FY.load(id); if (!next) throw new Error('vide'); }
+      if (!S.active) S.home = pickH();
+      if (id) applyH(next); else { applyH(S.home || {}); S.home = null; }
+      S.active = id; listenActive(); closeSheet(); render(); window.scrollTo(0, 0);
+      toast('Vous êtes dans « ' + foyerName() + ' »');
+    } catch (e) { toast(navigator.onLine === false ? 'Pas de connexion internet' : 'Impossible d’ouvrir ce foyer'); }
+  }
+  const needCloud = () => { if (FY) return false; toast('Connectez-vous à votre compte pour utiliser les foyers partagés'); return true; };
+
+  /* ----- feuilles ----- */
+  function showFoyers() {
+    sheetCtx = { kind: 'foyers' };
+    const row = (id, name, sub) => '<button class="alt simple foy' + ((id || null) === S.active ? ' on' : '') + '" data-act="fswitch" data-v="' + (id || '') + '"><span class="fic">' + ic.home + '</span><span class="mt"><b>' + esc(name) + '</b><span class="note">' + sub + '</span></span>' + ((id || null) === S.active ? '<span class="badge-ok">Actuel</span>' : '') + '</button>';
+    openSheet(grabber + '<div class="sh"><h2>Mes foyers</h2><p class="note">Chaque foyer a son planning, ses courses, son frigo et ses réglages. Partagez-en un avec un code : tout le monde voit les mêmes repas et la même liste.</p>'
+      + row(null, 'Chez moi', 'Personnel, rien que pour vous') + S.foyers.map(f => row(f.id, f.name, 'Foyer partagé')).join('')
+      + '<div class="row2"><button class="btn soft" data-act="fnew">' + ic.plus + 'Créer un foyer</button><button class="btn soft" data-act="fjoin">' + ic.users + 'J’ai un code</button></div>'
+      + (S.active ? '<button class="btn soft" data-act="fmanage">' + ic.gear + 'Gérer « ' + esc(foyerName()) + ' »</button>' : '') + '</div>');
+  }
+  function showNewFoyer() {
+    if (needCloud()) return;
+    sheetCtx = { kind: 'fnew', copy: 'settings' };
+    openSheet(grabber + '<div class="sh"><h2>Créer un foyer</h2><label class="fld">Nom du foyer<input class="inp" id="fn-n" placeholder="Ex. Chez Mamie, Coloc, Famille Mauger" autocomplete="off" maxlength="40"></label>'
+      + '<div class="opts"><button class="opt" data-act="fncopy" data-v="settings" aria-pressed="true"><span>Garder mes réglages<small>Mêmes magasins, budget et goûts, planning vide</small></span><span class="ck"></span></button><button class="opt" data-act="fncopy" data-v="all" aria-pressed="false"><span>Tout copier<small>Réglages, planning, courses et frigo actuels</small></span><span class="ck"></span></button></div>'
+      + '<p class="err" id="fn-e"></p><button class="btn tom" data-act="fncreate">' + ic.check + 'Créer et obtenir le code</button></div>');
+    setTimeout(() => { const i = $('fn-n'); if (i) i.focus(); }, 350);
+  }
+  function showJoin(code) {
+    if (needCloud()) return;
+    sheetCtx = { kind: 'fjoin' };
+    openSheet(grabber + '<div class="sh"><h2>Rejoindre un foyer</h2><p class="note">Demandez le code de partage à un membre du foyer : il le trouve dans Profil, rubrique Foyer.</p>'
+      + '<form id="joinf" class="form1"><input class="inp code" id="fj-c" placeholder="ABC123" autocomplete="off" autocapitalize="characters" maxlength="8" value="' + esc(code || '') + '" aria-label="Code du foyer"><p class="err" id="fj-e"></p><button class="btn tom" id="fj-b">' + ic.users + 'Rejoindre</button></form></div>');
+    setTimeout(() => { const i = $('fj-c'); if (i) i.focus(); }, 350);
+  }
+  let fInfo = null;
+  async function showManage() {
+    const f = activeF(); if (!f) return; sheetCtx = { kind: 'fmanage' };
+    openSheet(grabber + '<div class="sh"><h2>' + esc(f.name) + '</h2><p class="note">Chargement…</p></div>');
+    try { fInfo = await FY.info(f.id); } catch (e) { fInfo = null; }
+    if (!sheetCtx || sheetCtx.kind !== 'fmanage') return;
+    if (!fInfo) { openSheet(grabber + '<div class="sh"><h2>' + esc(f.name) + '</h2><p class="err">Impossible de charger le foyer (connexion ?).</p></div>'); return; }
+    f.code = fInfo.code; f.name = fInfo.name;
+    openSheet(grabber + '<div class="sh"><span class="slot s-ev">Foyer partagé</span><h2>' + esc(fInfo.name) + '</h2>'
+      + '<div class="codebox"><p class="eyebrow">Code de partage</p><b>' + esc(fInfo.code) + '</b><div class="row2"><button class="btn soft" data-act="fcopy">Copier</button><button class="btn tom" data-act="fshare">' + ic.share + 'Inviter</button></div></div>'
+      + '<h3>Membres (' + fInfo.members.length + ')</h3>' + fInfo.members.map(m => '<div class="li"><span>' + ic.user + ' ' + esc(m.name) + (m.me ? ' (vous)' : '') + '</span>' + (m.uid === fInfo.owner ? '<span class="note">Créateur</span>' : '') + '</div>').join('')
+      + '<label class="fld">Nom du foyer<div class="addbar"><input class="inp" id="fm-n" value="' + esc(fInfo.name) + '" maxlength="40"><button class="btn soft" data-act="frename">OK</button></div></label>'
+      + '<button class="btn soft" data-act="fcode">' + ic.redo + 'Générer un nouveau code</button><p class="note">L’ancien code ne fonctionnera plus. Les membres actuels restent dans le foyer.</p>'
+      + '<button class="btn soft danger" data-act="fleave">Quitter ce foyer</button></div>');
+  }
+  const inviteText = () => { const f = activeF(); return 'Rejoins mon foyer « ' + f.name + ' » sur Mijote pour partager nos repas et la liste de courses. Code : ' + f.code + '\nhttps://kmauger18.github.io/mijote/?foyer=' + f.code; };
+  async function inviteShare() {
+    const text = inviteText(), P = window.Capacitor && window.Capacitor.Plugins;
+    try { if (P && P.Share) { await P.Share.share({ title: 'Mijote', text, dialogTitle: 'Inviter dans le foyer' }); return; } } catch (e) { if (String(e).includes('cancel')) return; }
+    try { if (navigator.share) { await navigator.share({ title: 'Mijote', text }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text); toast('Invitation copiée'); } catch (e) { }
+  }
+  async function doJoin() {
+    const c = ($('fj-c').value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), e = $('fj-e'), b = $('fj-b');
+    if (c.length !== 6) { e.textContent = 'Le code fait 6 caractères.'; return; }
+    const known = S.foyers.find(f => f.code === c); if (known) { switchTo(known.id); return; }
+    b.disabled = true; b.textContent = 'Connexion au foyer…'; e.textContent = '';
+    try {
+      const r = await FY.join(c);
+      if (!S.foyers.some(f => f.id === r.id)) S.foyers.push({ id: r.id, name: r.name, code: r.code });
+      if (!S.active) S.home = pickH();
+      if (r.state) applyH(r.state);
+      S.active = r.id; listenActive();
+      if (!S.done) { S.done = true; S.tab = 'home'; }
+      closeSheet(); render(); window.scrollTo(0, 0); toast('Bienvenue dans « ' + r.name + ' » !');
+    } catch (err) { e.textContent = err.message === 'code' || (err.code === 'permission-denied') ? 'Code inconnu. Vérifiez-le auprès du membre qui vous l’a donné.' : navigator.onLine === false ? 'Pas de connexion internet.' : 'Impossible de rejoindre ce foyer. Réessayez.'; b.disabled = false; b.innerHTML = ic.users + 'Rejoindre'; }
+  }
+  async function doCreate() {
+    const n = ($('fn-n').value || '').trim(), e = $('fn-e'), t = document.querySelector('[data-act=fncreate]');
+    if (!n) { e.textContent = 'Donnez un nom au foyer.'; $('fn-n').focus(); return; }
+    t.disabled = true; t.textContent = 'Création…';
+    const h = pickH(); if (sheetCtx.copy !== 'all') { h.plan = {}; h.events = []; h.checked = {}; h.custom = []; h.fridge = []; h.dirty = false; }
+    try {
+      const r = await FY.create(n, h);
+      S.foyers.push({ id: r.id, name: r.name, code: r.code });
+      if (!S.active) S.home = pickH();
+      applyH(h); S.active = r.id; listenActive(); render(); showManage(); toast('Foyer « ' + n + ' » créé');
+    } catch (err) { e.textContent = navigator.onLine === false ? 'Pas de connexion internet.' : 'Le foyer n’a pas pu être créé. Réessayez.'; t.disabled = false; t.innerHTML = ic.check + 'Créer et obtenir le code'; }
+  }
+  // au démarrage : on recharge le foyer actif depuis le serveur et on écoute les changements
+  if (FY && S.active) {
+    FY.load(S.active).then(st => { if (st) { applyH(st); render(); } listenActive(); }).catch(() => listenActive());
+  } else if (!FY && S.active) { S.active = null; }
+  const urlCode = (location.search.match(/[?&]foyer=([A-Za-z0-9]{6})/) || [])[1];
+
   /* =================== rendu et actions =================== */
   const TABS = ['home', 'plan', 'recipes', 'fridge', 'shop', 'prefs'];
   function render() {
@@ -1128,6 +1253,23 @@ window.MJ_START = function (cloud) {
     const a = t.dataset.act, s = t.dataset.s, v = t.dataset.v, k = t.dataset.k;
     switch (a) {
       case 'tab': e.preventDefault(); go(v); return;
+      case 'foyers': showFoyers(); return;
+      case 'fswitch': switchTo(v || null); return;
+      case 'fnew': showNewFoyer(); return;
+      case 'fjoin': showJoin(); return;
+      case 'fmanage': if (needCloud()) return; showManage(); return;
+      case 'fncopy': sheetCtx.copy = v; document.querySelectorAll('[data-act=fncopy]').forEach(x => x.setAttribute('aria-pressed', x === t)); return;
+      case 'fncreate': doCreate(); return;
+      case 'fcopy': { const f = activeF(); navigator.clipboard && navigator.clipboard.writeText(f.code).then(() => toast('Code copié : ' + f.code), () => toast('Code : ' + f.code)); return; }
+      case 'fshare': inviteShare(); return;
+      case 'frename': { const n = ($('fm-n').value || '').trim(); if (!n) return; FY.rename(S.active, n).then(() => { activeF().name = n; render(); showManage(); toast('Foyer renommé'); }, () => toast('Impossible de renommer (connexion ?)')); return; }
+      case 'fcode': if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.lastChild.textContent = 'Confirmer : nouveau code'; return; } FY.newCode(S.active).then(c => { activeF().code = c; save(); showManage(); toast('Nouveau code : ' + c); }, () => toast('Impossible de changer le code (connexion ?)')); return;
+      case 'fleave': {
+        if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'Confirmer : quitter le foyer'; return; }
+        const id = S.active; t.disabled = true;
+        FY.leave(id).then(() => { FY.listen(null); S.foyers = S.foyers.filter(f => f.id !== id); S.active = null; applyH(S.home || {}); S.home = null; closeSheet(); render(); toast('Vous avez quitté le foyer'); }, () => { t.disabled = false; toast('Impossible de quitter le foyer (connexion ?)'); });
+        return;
+      }
       case 'close': if (cook) endCook(); closeSheet(); return;
       case 'cook': showCook(v, rp * (sheetCtx && sheetCtx.ev ? 1 : ap())); return;
       case 'cooknext': cook.i = Math.min(cook.steps.length - 1, cook.i + 1); drawCook(); $('sheet').scrollTop = 0; return;
@@ -1233,7 +1375,7 @@ window.MJ_START = function (cloud) {
       case 'logout': S.share = Object.assign({}, S.share, { token: null, user: null }); render(); return;
       case 'pickstore': showStoreSearch(); return;
       case 'setstore': { const f = storeHits[+v]; S.share = Object.assign({}, S.share || {}, { store: f }); closeSheet(); render(); toast('Magasin enregistré'); if (pendingShare) startShare(pendingShare); return; }
-      case 'reset': if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'Confirmer : tout effacer ?'; return; } S = Object.assign({}, DEF, { prod: S.prod, insee: S.insee, myPrices: {}, plan: {}, events: [], checked: {}, custom: [], sel: defSel(), excl: [], ban: [], want: [], likes: [], fridge: [], favs: [], stores: ['E.Leclerc'], view: monday(today()), period: { mode: '7' } }); closeSheet(); render(); return;
+      case 'reset': if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'Confirmer : tout effacer ?'; return; } S = Object.assign({}, DEF, { prod: S.prod, insee: S.insee, myPrices: {}, plan: {}, events: [], checked: {}, custom: [], sel: defSel(), foyers: S.foyers, active: null, home: null, excl: [], ban: [], want: [], likes: [], fridge: [], favs: [], stores: ['E.Leclerc'], view: monday(today()), period: { mode: '7' } }); closeSheet(); render(); return;
       case 'inc': S.pers = Math.max(1, Math.min(12, S.pers + (+v))); if (!S.budgetSet && S.done) S.budget = suggest(); render(); return;
       case 'slot': { const n = Object.assign({}, S.sel); if (n[v]) delete n[v]; else n[v] = true; applySel(n); return; }
       case 'col': { const n = Object.assign({}, S.sel), all = [0, 1, 2, 3, 4, 5, 6].every(d => n[d + '-' + v]); for (let d = 0; d < 7; d++) { if (all) delete n[d + '-' + v]; else n[d + '-' + v] = true; } applySel(n); return; }
@@ -1313,6 +1455,7 @@ window.MJ_START = function (cloud) {
   document.addEventListener('submit', e => {
     e.preventDefault(); const id = e.target.id;
     if (id === 'loginf') return doLogin();
+    if (id === 'joinf') return doJoin();
     if (id === 'storef') return doStoreSearch();
     if (id === 'sharef') return doShare();
     if (id === 'pricef' && sheetCtx) { const v = parseFloat(String($('myp').value).replace(',', '.')); if (v > 0) { S.myPrices[sheetCtx.k] = Math.round(v * 100) / 100; closeSheet(); render(); toast('Votre prix est enregistré'); } return; }
@@ -1340,6 +1483,7 @@ window.MJ_START = function (cloud) {
   // à l’ouverture : les 7 prochains jours sont complétés s’il manque des repas habituels et qu’aucun n’a été planifié
   if (S.done) { const tt = today(), sl = slotsIn(tt, addD(tt, 6)); if (sl.length && !sl.some(validPlan)) planRange(tt, addD(tt, 6), true, true); }
   render();
+  if (urlCode && cloud) { try { history.replaceState(null, '', location.pathname); } catch (e) { } setTimeout(() => showJoin(urlCode.toUpperCase()), 500); }
   if (S.done && S.autoSync && navigator.onLine !== false) {
     const d = prodDate(), age = d ? (Date.now() - D(d)) / 864e5 : 99;
     if (age >= 7) setTimeout(() => runSync(true), 3000);

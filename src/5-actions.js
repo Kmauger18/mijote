@@ -43,6 +43,23 @@
     const a = t.dataset.act, s = t.dataset.s, v = t.dataset.v, k = t.dataset.k;
     switch (a) {
       case 'tab': e.preventDefault(); go(v); return;
+      case 'foyers': showFoyers(); return;
+      case 'fswitch': switchTo(v || null); return;
+      case 'fnew': showNewFoyer(); return;
+      case 'fjoin': showJoin(); return;
+      case 'fmanage': if (needCloud()) return; showManage(); return;
+      case 'fncopy': sheetCtx.copy = v; document.querySelectorAll('[data-act=fncopy]').forEach(x => x.setAttribute('aria-pressed', x === t)); return;
+      case 'fncreate': doCreate(); return;
+      case 'fcopy': { const f = activeF(); navigator.clipboard && navigator.clipboard.writeText(f.code).then(() => toast('Code copié : ' + f.code), () => toast('Code : ' + f.code)); return; }
+      case 'fshare': inviteShare(); return;
+      case 'frename': { const n = ($('fm-n').value || '').trim(); if (!n) return; FY.rename(S.active, n).then(() => { activeF().name = n; render(); showManage(); toast('Foyer renommé'); }, () => toast('Impossible de renommer (connexion ?)')); return; }
+      case 'fcode': if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.lastChild.textContent = 'Confirmer : nouveau code'; return; } FY.newCode(S.active).then(c => { activeF().code = c; save(); showManage(); toast('Nouveau code : ' + c); }, () => toast('Impossible de changer le code (connexion ?)')); return;
+      case 'fleave': {
+        if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'Confirmer : quitter le foyer'; return; }
+        const id = S.active; t.disabled = true;
+        FY.leave(id).then(() => { FY.listen(null); S.foyers = S.foyers.filter(f => f.id !== id); S.active = null; applyH(S.home || {}); S.home = null; closeSheet(); render(); toast('Vous avez quitté le foyer'); }, () => { t.disabled = false; toast('Impossible de quitter le foyer (connexion ?)'); });
+        return;
+      }
       case 'close': if (cook) endCook(); closeSheet(); return;
       case 'cook': showCook(v, rp * (sheetCtx && sheetCtx.ev ? 1 : ap())); return;
       case 'cooknext': cook.i = Math.min(cook.steps.length - 1, cook.i + 1); drawCook(); $('sheet').scrollTop = 0; return;
@@ -148,7 +165,7 @@
       case 'logout': S.share = Object.assign({}, S.share, { token: null, user: null }); render(); return;
       case 'pickstore': showStoreSearch(); return;
       case 'setstore': { const f = storeHits[+v]; S.share = Object.assign({}, S.share || {}, { store: f }); closeSheet(); render(); toast('Magasin enregistré'); if (pendingShare) startShare(pendingShare); return; }
-      case 'reset': if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'Confirmer : tout effacer ?'; return; } S = Object.assign({}, DEF, { prod: S.prod, insee: S.insee, myPrices: {}, plan: {}, events: [], checked: {}, custom: [], sel: defSel(), excl: [], ban: [], want: [], likes: [], fridge: [], favs: [], stores: ['E.Leclerc'], view: monday(today()), period: { mode: '7' } }); closeSheet(); render(); return;
+      case 'reset': if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'Confirmer : tout effacer ?'; return; } S = Object.assign({}, DEF, { prod: S.prod, insee: S.insee, myPrices: {}, plan: {}, events: [], checked: {}, custom: [], sel: defSel(), foyers: S.foyers, active: null, home: null, excl: [], ban: [], want: [], likes: [], fridge: [], favs: [], stores: ['E.Leclerc'], view: monday(today()), period: { mode: '7' } }); closeSheet(); render(); return;
       case 'inc': S.pers = Math.max(1, Math.min(12, S.pers + (+v))); if (!S.budgetSet && S.done) S.budget = suggest(); render(); return;
       case 'slot': { const n = Object.assign({}, S.sel); if (n[v]) delete n[v]; else n[v] = true; applySel(n); return; }
       case 'col': { const n = Object.assign({}, S.sel), all = [0, 1, 2, 3, 4, 5, 6].every(d => n[d + '-' + v]); for (let d = 0; d < 7; d++) { if (all) delete n[d + '-' + v]; else n[d + '-' + v] = true; } applySel(n); return; }
@@ -228,6 +245,7 @@
   document.addEventListener('submit', e => {
     e.preventDefault(); const id = e.target.id;
     if (id === 'loginf') return doLogin();
+    if (id === 'joinf') return doJoin();
     if (id === 'storef') return doStoreSearch();
     if (id === 'sharef') return doShare();
     if (id === 'pricef' && sheetCtx) { const v = parseFloat(String($('myp').value).replace(',', '.')); if (v > 0) { S.myPrices[sheetCtx.k] = Math.round(v * 100) / 100; closeSheet(); render(); toast('Votre prix est enregistré'); } return; }
@@ -255,6 +273,7 @@
   // à l’ouverture : les 7 prochains jours sont complétés s’il manque des repas habituels et qu’aucun n’a été planifié
   if (S.done) { const tt = today(), sl = slotsIn(tt, addD(tt, 6)); if (sl.length && !sl.some(validPlan)) planRange(tt, addD(tt, 6), true, true); }
   render();
+  if (urlCode && cloud) { try { history.replaceState(null, '', location.pathname); } catch (e) { } setTimeout(() => showJoin(urlCode.toUpperCase()), 500); }
   if (S.done && S.autoSync && navigator.onLine !== false) {
     const d = prodDate(), age = d ? (Date.now() - D(d)) / 864e5 : 99;
     if (age >= 7) setTimeout(() => runSync(true), 3000);

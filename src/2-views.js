@@ -1,6 +1,6 @@
 
   /* =================== écrans =================== */
-  const head = (eyebrow, title, acts) => '<header class="hd"><div><p class="eyebrow">' + eyebrow + '</p><h1>' + title + '</h1></div><div class="hd-act">' + (acts || '') + '<button class="ib av" data-act="tab" data-v="prefs" aria-label="Profil et réglages">' + ic.user + '</button></div></header>';
+  const head = (eyebrow, title, acts) => '<header class="hd"><div><p class="eyebrow">' + eyebrow + '</p><h1>' + title + '</h1><button class="fchip' + (S.active ? ' shared' : '') + '" data-act="foyers" aria-label="Changer de foyer">' + ic.home + '<span>' + esc(foyerName()) + '</span>' + (S.active ? ic.users : '') + '<i>▾</i></button></div><div class="hd-act">' + (acts || '') + '<button class="ib av" data-act="tab" data-v="prefs" aria-label="Profil et réglages">' + ic.user + '</button></div></header>';
   const thumb = (r, cls) => '<div class="th ' + (cls || '') + '">' + plate(r) + '</div>';
   const meta = (r, pers) => '<span>' + ic.clock + r.t + ' min</span><span>' + eur(dishCost(r, pers)) + '</span>';
   function mealCard(slot) {
@@ -222,7 +222,10 @@
   const storeChips = () => '<div class="chips">' + Object.keys(STORES).map(s => { const i = S.stores.indexOf(s); return '<button class="chip st" data-act="tstore" data-v="' + s + '" aria-pressed="' + (i >= 0) + '">' + (i === 0 ? '★ ' : '') + esc(s) + '</button>'; }).join('') + '</div>';
   function vPrefs() {
     const sec = (t, body) => '<section class="sec card"><h3>' + t + '</h3>' + body + '</section>';
+    const fy = activeF();
     return '<div class="scr">' + head(cloud && cloud.email ? esc(cloud.email) : 'Sur cet appareil', 'Profil') + '<div class="prefs">'
+      + sec('Mes foyers', '<div class="li"><span>Foyer actuel</span><b>' + esc(foyerName()) + '</b></div>' + (fy ? '<div class="li"><span>Code de partage</span><button class="lnk code" data-act="fmanage">' + esc(fy.code || '······') + '</button></div>' : '<p class="note">Créez un foyer pour partager le planning, les courses et le frigo avec d’autres personnes, ou rejoignez-en un avec son code. C’est facultatif.</p>')
+        + '<div class="row2"><button class="btn soft" data-act="foyers">' + ic.home + 'Changer de foyer</button>' + (fy ? '<button class="btn soft" data-act="fmanage">' + ic.users + 'Partager / gérer</button>' : '<button class="btn soft" data-act="fjoin">' + ic.users + 'J’ai un code</button>') + '</div>' + (fy ? '' : '<button class="btn soft" data-act="fnew">' + ic.plus + 'Créer un foyer</button>'))
       + sec('Foyer', '<div class="li"><span>Personnes</span><div class="step"><button data-act="inc" data-v="-1" aria-label="Moins">−</button><b>' + S.pers + '</b><button data-act="inc" data-v="1" aria-label="Plus">+</button></div></div><div class="blk"><b>Repas habituels</b>' + grid() + '</div>')
       + sec('Mes magasins', '<p class="note">Choisissez une ou plusieurs enseignes. Mijote compare les prix et met chaque article dans le magasin où il est le moins cher. ★ = votre magasin principal (le premier choisi).</p>' + storeChips()
         + '<div class="blk"><div class="row2 ctr"><span>Changer de magasin si l’économie dépasse</span><b id="msv">' + eur(S.minSave) + '</b></div><input type="range" class="range" data-k="minSave" min="0" max="2" step=".1" value="' + S.minSave + '" aria-label="Économie minimale"><p class="note">Évite de courir dans un autre magasin pour quelques centimes.</p></div>')
@@ -245,7 +248,7 @@
     const st = S.onb;
     if (st === 0) {
       const demo = R.find(r => r.n === 'Saumon, riz et brocoli') || R[0];
-      return '<div class="onb welcome"><div class="art">' + plate(demo, true) + '</div><div class="brand"><span class="navlogo"></span>Mijote</div><h1>Qu’est-ce qu’on mange ?</h1><p class="lead">Vos repas planifiés sur le calendrier, une liste de courses avec les vrais prix de vos magasins, et des idées pour finir le frigo.</p><button class="btn tom" data-act="next">Commencer</button></div>';
+      return '<div class="onb welcome"><div class="art">' + plate(demo, true) + '</div><div class="brand"><span class="navlogo"></span>Mijote</div><h1>Qu’est-ce qu’on mange ?</h1><p class="lead">Vos repas planifiés sur le calendrier, une liste de courses avec les vrais prix de vos magasins, et des idées pour finir le frigo.</p><button class="btn tom" data-act="next">Commencer</button>' + (cloud ? '<button class="btn soft" data-act="fjoin">' + ic.users + 'J’ai un code de foyer</button><p class="hint">Quelqu’un vous a invité ? Entrez son code pour retrouver directement ses repas et sa liste de courses.</p>' : '') + '</div>';
     }
     if (st === ONB) return '<div class="onb"><div class="cook"><div class="pot"></div><h1>On compose vos repas…</h1><p class="note">Recettes, budget et liste de courses</p></div></div>';
     let body = '', can = true;

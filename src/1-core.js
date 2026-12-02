@@ -22,7 +22,7 @@ window.MJ_START = function (cloud) {
   const defSel = () => { const o = {}; for (let d = 0; d < 7; d++) o[d + '-din'] = true; return o; };
   const DEF = { v: 3, myRecipes: [], myIngr: {}, myPrices: {}, real: null, insee: null, prod: null, autoSync: true, share: null, done: false, onb: 0, pers: 2, sel: null, stores: ['E.Leclerc'], minSave: .2,
     budget: 50, budgetSet: false, diet: 'tout', excl: [], ban: [], want: [], likes: [], maxT: 0, appetite: 1, fill: true, nagOff: 0, plan: {}, events: [], view: null, period: { mode: '7', from: null, to: null },
-    checked: {}, custom: [], fridge: [], fridgeBuy: true, tab: 'home', dirty: false, favs: [] };
+    checked: {}, custom: [], fridge: [], fridgeBuy: true, tab: 'home', dirty: false, favs: [], foyers: [], active: null, home: null };
   let S;
   let localCache = {}; try { localCache = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { }
   if (cloud && cloud.state) {
@@ -53,7 +53,7 @@ window.MJ_START = function (cloud) {
       if (!Object.keys(S.sel).length) S.sel = defSel();
     }
     delete S.meals; delete S.days;
-    ['excl', 'ban', 'want', 'likes', 'events', 'fridge', 'favs', 'custom'].forEach(k => { S[k] = Array.isArray(S[k]) ? S[k].slice() : []; });
+    ['excl', 'ban', 'want', 'likes', 'events', 'fridge', 'favs', 'custom', 'foyers'].forEach(k => { S[k] = Array.isArray(S[k]) ? S[k].slice() : []; });
     if (!(S.appetite > 0)) S.appetite = 1;
     if (!Array.isArray(S.stores) || !S.stores.length) S.stores = [S.store && STORES[S.store] ? S.store : 'E.Leclerc'];
     delete S.store;
@@ -83,7 +83,8 @@ window.MJ_START = function (cloud) {
   }
   loadMine();
   let prevPlan = null, sheetCtx = null, toastT = 0;
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } if (cloud && cloud.save) cloud.save(S); };
+  let onSave = null;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } if (cloud && cloud.save) cloud.save(S); if (onSave) onSave(); };
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const eur = v => v.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
