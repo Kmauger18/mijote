@@ -87,7 +87,58 @@ baguette|Baguette|Boulangerie|pc|1|0.95|gluten|#dca35a
 brioche|Brioche tranchée|Boulangerie|g|500|2.2|gluten oeuf lactose|#e8b45f
 paindemie|Pain de mie|Boulangerie|g|500|1.5|gluten|#f1dcae
 painburger|Pains à burger|Boulangerie|pc|4|1.6|gluten|#d9a35b
+poire|Poires|Fruits et légumes|pc|4|2.6||#d8c24a
+orange|Oranges|Fruits et légumes|pc|4|2||#f39a1f
+kiwi|Kiwis|Fruits et légumes|pc|6|2.2||#7a9a2e
+ananas|Ananas|Fruits et légumes|pc|1|2.2||#f2c03a
+mangue|Mangue|Fruits et légumes|pc|1|1.8||#f5a623
+melon|Melon|Fruits et légumes|pc|1|2.5||#f4a259
+raisin|Raisin|Fruits et légumes|g|500|2.6||#7d3c98
+fraise|Fraises|Fruits et légumes|g|250|2.9||#e0303c
+radis|Radis (botte)|Fruits et légumes|pc|1|1.3||#e2416f
+betterave|Betteraves cuites|Fruits et légumes|g|500|1.6||#8e1b3e
+celeri|Céleri-rave|Fruits et légumes|g|800|1.9||#d9d2b0
+chou|Chou vert|Fruits et légumes|pc|1|1.8||#8cbf5a
+echalote|Échalotes|Fruits et légumes|g|250|1.5||#b9835a
+roquette|Roquette|Fruits et légumes|g|125|1.6||#4f8a2e
+basilic|Basilic|Fruits et légumes|pc|1|1.2||#3f8a3a
+coriandre|Coriandre|Fruits et légumes|pc|1|0.99||#4c9a3c
+menthe|Menthe|Fruits et légumes|pc|1|1||#55a650
+boeufbraiser|Bœuf à braiser|Boucherie et volaille|g|800|11.9|viande boeuf|#7a2f22
+dinde|Escalopes de dinde|Boucherie et volaille|g|500|6.9|viande|#f0cfae
+agneau|Épaule d’agneau|Boucherie et volaille|g|600|9.5|viande|#a4463a
+merguez|Merguez|Boucherie et volaille|g|400|4.2|viande boeuf|#b8452f
+jamboncru|Jambon cru|Boucherie et volaille|g|100|2.5|viande porc|#c45a5a
+colin|Filets de colin|Surgelés|g|400|3.9|poisson|#f5efe2
+moules|Moules|Poissonnerie|g|1000|4.5|crustaces|#3b3b4f
+mascarpone|Mascarpone|Crèmerie et œufs|g|250|2.4|lactose|#fbf6e8
+cremeliq|Crème liquide|Crèmerie et œufs|ml|200|1.3|lactose|#fdfaf2
+comte|Comté râpé|Crèmerie et œufs|g|150|2.9|lactose|#f2cf72
+raclette|Fromage à raclette|Crèmerie et œufs|g|400|5.5|lactose|#f3d27d
+fraisfrom|Fromage frais ail et fines herbes|Crèmerie et œufs|g|150|1.7|lactose|#f8f6ee
+feuilletee|Pâte feuilletée|Crèmerie et œufs|pc|1|1.2|gluten|#e9c47a
+galette|Galettes de sarrasin|Crèmerie et œufs|pc|6|2.3||#8a6a4a
+quinoa|Quinoa|Épicerie salée|g|500|2.6||#e8dcb5
+boulgour|Boulgour|Épicerie salée|g|500|1.6|gluten|#d8b97a
+polenta|Polenta|Épicerie salée|g|500|1.5||#f2d264
+pastecurry|Pâte de curry|Épicerie salée|g|70|2.2||#c8452e
+cacahuetes|Cacahuètes|Épicerie salée|g|200|1.9|arachide|#c98d4a
+olive|Olives|Épicerie salée|g|150|1.6||#5a5a2a
+mais|Maïs doux|Épicerie salée|g|300|1.1||#f6d23f
+nachos|Chips tortilla|Épicerie salée|g|200|1.6||#e8b23a
+chocolat|Chocolat noir|Épicerie sucrée|g|200|2.1||#4a2a1a
+cacao|Cacao en poudre|Épicerie sucrée|g|250|2.6||#5b3a26
+amande|Poudre d’amande|Épicerie sucrée|g|125|1.9|fruitsacoque|#e6cfa6
+noix|Cerneaux de noix|Épicerie sucrée|g|100|2.2|fruitsacoque|#b98a5a
+biscuit|Biscuits (boudoirs)|Épicerie sucrée|g|200|1.5|gluten oeuf|#e8c98a
+cocorapee|Noix de coco râpée|Épicerie sucrée|g|100|1.3||#f7f2e6
+ananasboite|Ananas au sirop|Épicerie sucrée|g|565|1.9||#f2c84a
+glace|Glace vanille|Surgelés|ml|1000|2.9|lactose|#fbf0d0
 huile|Huile d’olive|Placard|pc|1|0|||1
+levure|Levure chimique|Placard|pc|1|0|||1
+vanille|Sucre vanillé|Placard|pc|1|0|||1
+cannelle|Cannelle|Placard|pc|1|0|||1
+vinaigre|Vinaigre|Placard|pc|1|0|||1
 epices|Épices (curry, cumin, paprika)|Placard|pc|1|0|||1
 bouillon|Bouillon cube|Placard|pc|1|0|||1
 soja|Sauce soja|Placard|pc|1|0|gluten||1

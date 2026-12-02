@@ -17,3 +17,12 @@ Menus de la semaine et liste de courses chiffrée avec de **vrais prix** de maga
 ```
 firebase deploy --only hosting,firestore
 ```
+
+## Version 3.0
+- Planning sur calendrier (semaine / mois), repas à n'importe quelle date, planification de plusieurs semaines.
+- Événements (anniversaire, Noël, brunch…) avec menu apéritif / entrée / plat / dessert et nombre d'invités.
+- Plusieurs magasins : chaque article va dans l'enseigne la moins chère, comparaison des paniers.
+- Prix au produit exact (Open Prices) : la photo affichée est celle du paquet relevé à ce prix.
+- Frigo : ingrédients écrits ou pris en photo (code-barres Open Food Facts, reconnaissance MobileNet), avec ou sans achats en plus.
+- 2 660 recettes (plats, entrées, desserts, apéros, petits-déjeuners) et fiches complètes.
+- Code source de l'application dans `src/`, assemblé par `tools/build.sh` ; prix mis à jour par `tools/products.py`.
