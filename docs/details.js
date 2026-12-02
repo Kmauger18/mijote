@@ -105,7 +105,7 @@ window.MJ_DETAILS = function (I) {
     n = n || 2;
     const F = FULL()[r.n];
     let fam = null;
-    if (!F && window.MJ_FAM) { try { fam = window.MJ_FAM(r, k => art(k) + I[k].n.toLowerCase().replace(/\s*\(.*\)/, '') + (r.ing.find(([x]) => x === k) ? ' (' + qtyTxt(k, r.ing.find(([x]) => x === k)[1] * n) + ')' : '')); } catch (e) { fam = null; } }
+    if (!F && window.MJ_FAM) { try { fam = window.MJ_FAM(r, k => art(k) + I[k].n.toLowerCase().replace(/\s*\(.*\)/, '') + (r.ing.find(([x]) => x === k && x[1] !== 0) && r.ing.find(([x]) => x === k)[1] > 0 ? ' (' + qtyTxt(k, r.ing.find(([x]) => x === k)[1] * n) + ')' : ''), n); } catch (e) { fam = null; } }
     const steps = F ? F.s.map(x => fill(x, r, n)) : fam ? fam.map(x => fill(x, r, n).replace(/\s+/g, ' ').trim()).filter(Boolean) : enrich(r, n), text = steps.join(' ');
     let cook = 0; (text.match(/(\d+)\s*(?:à\s*(\d+)\s*)?min/g) || []).forEach(m => { const x = m.match(/(\d+)\s*(?:à\s*(\d+))?/); cook += +(x[2] || x[1]); });
     (text.match(/(\d+)\s*h\b(?:\s*(\d+))?/g) || []).forEach(m => { const x = m.match(/(\d+)\s*h(?:\s*(\d+))?/); cook += +x[1] * 60 + +(x[2] || 0); });

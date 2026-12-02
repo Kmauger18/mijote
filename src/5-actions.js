@@ -43,7 +43,15 @@
     const a = t.dataset.act, s = t.dataset.s, v = t.dataset.v, k = t.dataset.k;
     switch (a) {
       case 'tab': e.preventDefault(); go(v); return;
-      case 'close': closeSheet(); return;
+      case 'close': if (cook) endCook(); closeSheet(); return;
+      case 'cook': showCook(v, rp * (sheetCtx && sheetCtx.ev ? 1 : ap())); return;
+      case 'cooknext': cook.i = Math.min(cook.steps.length - 1, cook.i + 1); drawCook(); $('sheet').scrollTop = 0; return;
+      case 'cookprev': cook.i = Math.max(0, cook.i - 1); drawCook(); return;
+      case 'cooking': cook.showIng = !cook.showIng; drawCook(); return;
+      case 'cooktmr': startTimer(+v, 'Étape ' + (cook.i + 1)); return;
+      case 'tmrdel': timers.splice(+v, 1); tick(); return;
+      case 'cookx': { const id = cook.id; endCook(); showRecipe(id); return; }
+      case 'cookend': endCook(); closeSheet(); toast('Bon appétit ! 🍽️'); return;
       case 'rec': showRecipe(S.plan[s].id, { slot: s }); return;
       case 'recview': showRecipe(v); return;
       case 'fav': { const i = S.favs.indexOf(v); i < 0 ? S.favs.push(v) : S.favs.splice(i, 1); save(); t.classList.toggle('on', i < 0); toast(i < 0 ? 'Ajouté aux favoris' : 'Retiré des favoris'); if (S.tab === 'recipes') { const L = $('rlist'); if (L) L.innerHTML = recList(); } return; }
@@ -183,7 +191,8 @@
     }
   }
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && isOpen()) closeSheet();
+    if (e.key === 'Escape' && isOpen()) { if (cook) endCook(); closeSheet(); }
+    if (cook && isOpen() && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { cook.i = Math.max(0, Math.min(cook.steps.length - 1, cook.i + (e.key === 'ArrowRight' ? 1 : -1))); drawCook(); }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.meal[data-act]')) { e.preventDefault(); e.target.click(); }
   });
   document.addEventListener('change', e => {
@@ -235,7 +244,7 @@
     try { P.StatusBar.setBackgroundColor({ color: Dk ? '#141311' : '#faf8f5' }); P.StatusBar.setStyle({ style: Dk ? 'DARK' : 'LIGHT' }); } catch (e) { }
   }
   function nativeBack() {
-    if (isOpen()) { closeSheet(); return; }
+    if (isOpen()) { if (cook) endCook(); closeSheet(); return; }
     if (!S.done && S.onb > 0 && S.onb < ONB) { S.onb--; render(); return; }
     if (S.done && S.tab !== 'home') { go('home'); return; }
     const P = window.Capacitor.Plugins; if (P.App) P.App.exitApp();

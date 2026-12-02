@@ -24,7 +24,7 @@
     openSheet('<div class="hero">' + plate(r, true) + '<button class="ib" data-act="close" aria-label="Fermer">' + ic.back + '</button><button class="ib fv' + (fav ? ' on' : '') + '" data-act="fav" data-v="' + id + '" aria-label="' + (fav ? 'Retirer des favoris' : 'Ajouter aux favoris') + '">' + ic.heart + '</button></div>'
       + '<div class="rbody"><span class="slot s-' + ({ p: 'din', d: 'pdj', e: 'dej', s: 'ev', a: 'ap' }[r.type]) + '">' + TYPES[r.type] + (r.mine ? ' · Ma recette' : '') + '</span><h1>' + esc(r.n) + '</h1>'
       + (det.intro ? '<p class="intro">' + esc(det.intro) + '</p>' : '') + '<div class="facts"><div><span>Préparation</span><b>' + det.prep + ' min</b></div><div><span>Cuisson</span><b>' + (det.cook ? det.cook + ' min' : '—') + '</b></div><div><span>Difficulté</span><b>' + (det.diff || '—') + '</b></div><div><span>Coût</span><b>' + eur(dishCost(r, n)) + '</b></div></div>'
-      + '<div class="rcols"><div><div class="bh"><h3>Ingrédients</h3><div class="step sm"><button data-act="rp" data-v="-1" aria-label="Moins de parts">−</button><b>' + rp + ' pers.</b><button data-act="rp" data-v="1" aria-label="Plus de parts">+</button></div></div><ul class="ing">' + r.ing.map(ingRow).join('') + '</ul>'
+      + (det.steps.length > 1 ? '<button class="btn tom cookbtn" data-act="cook" data-v="' + id + '">' + ic.chef + 'Mode cuisine : pas à pas, écran allumé, minuteurs</button>' : '') + '<div class="rcols"><div><div class="bh"><h3>Ingrédients</h3><div class="step sm"><button data-act="rp" data-v="-1" aria-label="Moins de parts">−</button><b>' + rp + ' pers.</b><button data-act="rp" data-v="1" aria-label="Plus de parts">+</button></div></div><ul class="ing">' + r.ing.map(ingRow).join('') + '</ul>'
       + (det.tools.length ? '<h3>Ustensiles</h3><div class="chips">' + det.tools.map(t => '<span class="chip ro">' + t + '</span>').join('') + '</div>' : '') + '</div><div>'
       + (det.mise.length ? '<h3>' + ic.knife + 'Mise en place</h3><ul class="mise">' + det.mise.map(x => '<li>' + esc(x) + '.</li>').join('') + '</ul>' : '')
       + '<h3>' + ic.chef + 'Préparation</h3>' + (det.steps.length ? '<ol class="steps">' + det.steps.map((x, i) => '<li><button class="stp" data-act="stepdone" aria-pressed="false" aria-label="Étape ' + (i + 1) + ' faite">' + (i + 1) + '</button><span>' + esc(x) + '</span></li>').join('') + '</ol>' : '<p class="note">Pas d’étapes écrites pour cette recette.</p>')
@@ -191,3 +191,41 @@
     const i = S.myRecipes.findIndex(x => x.id === rec.id); if (i >= 0) S.myRecipes[i] = rec; else S.myRecipes.push(rec);
     loadMine(); draft = null; render(); showRecipe(rec.id); toast(i >= 0 ? 'Recette modifiée' : 'Recette créée');
   }
+
+  /* ----- mode cuisine : une étape à la fois, écran allumé, minuteurs ----- */
+  let cook = null, wakeLock = null, timers = [], timerTick = 0;
+  async function keepAwake(on) {
+    try { if (on && 'wakeLock' in navigator) { wakeLock = await navigator.wakeLock.request('screen'); } else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; } } catch (e) { }
+    const P = window.Capacitor && window.Capacitor.Plugins; try { if (P && P.KeepAwake) on ? P.KeepAwake.keepAwake() : P.KeepAwake.allowSleep(); } catch (e) { }
+  }
+  document.addEventListener('visibilitychange', () => { if (cook && document.visibilityState === 'visible') keepAwake(true); });
+  const durOf = s => { const m = s.match(/(\d+)\s*h\s*(\d+)?/); if (m && /\d\s*h\b|\d\s*h\s*\d/.test(s)) return (+m[1] * 60 + +(m[2] || 0)); const x = s.match(/(\d+)\s*(?:à\s*(\d+)\s*)?min/); return x ? +(x[2] || x[1]) : 0; };
+  const mmss = t => { t = Math.max(0, Math.ceil(t)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+  function beep() {
+    try { const A = new (window.AudioContext || window.webkitAudioContext)(); [0, .4, .8].forEach(d => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = 880; o.connect(g); g.connect(A.destination); g.gain.setValueAtTime(.3, A.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, A.currentTime + d + .35); o.start(A.currentTime + d); o.stop(A.currentTime + d + .36); }); } catch (e) { }
+    try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) { }
+  }
+  function tick() {
+    const now = Date.now(); let changed = false;
+    timers.forEach(t => { if (!t.done && now >= t.end) { t.done = true; changed = true; beep(); toast('⏰ ' + t.label + ' : c’est prêt !'); } });
+    const bar = $('tbar'); if (bar) bar.innerHTML = timerBar();
+    if (!timers.some(t => !t.done)) { clearInterval(timerTick); timerTick = 0; }
+    if (changed && cook) drawCook();
+  }
+  const timerBar = () => timers.map((t, i) => '<button class="tmr' + (t.done ? ' done' : '') + '" data-act="tmrdel" data-v="' + i + '">' + ic.clock + '<b>' + (t.done ? 'Terminé' : mmss((t.end - Date.now()) / 1000)) + '</b><span>' + esc(t.label) + ' ×</span></button>').join('');
+  function startTimer(min, label) { timers.push({ end: Date.now() + min * 60000, label, done: false }); if (!timerTick) timerTick = setInterval(tick, 500); tick(); }
+  function showCook(id, n) {
+    const r = RB[id]; const det = DETAILS ? DETAILS(r, n) : { steps: r.steps };
+    cook = { id, n, i: 0, steps: det.steps, ing: r.ing, showIng: false }; keepAwake(true); drawCook();
+  }
+  function drawCook() {
+    const c = cook, r = RB[c.id], s = c.steps[c.i], d = durOf(s), last = c.i === c.steps.length - 1;
+    const hl = esc(s).replace(/(\d+\s*(?:à\s*\d+\s*)?(?:min|h\b)|\d{3}\s*°C(?:\s*\((?:th\.|thermostat)\s*[\d-]+\))?|feu (?:doux|moyen-vif|moyen|vif|très vif|très doux))/g, '<mark>$1</mark>');
+    openSheet('<div class="cookm"><div class="ch"><button class="ib" data-act="cookx" aria-label="Quitter le mode cuisine">' + ic.back + '</button><div><p class="eyebrow">Étape ' + (c.i + 1) + ' sur ' + c.steps.length + '</p><b>' + esc(r.n) + '</b></div><button class="ib" data-act="cooking" aria-label="Ingrédients">' + ic.cart + '</button></div>'
+      + '<div class="track"><i style="width:' + ((c.i + 1) / c.steps.length * 100) + '%"></i></div>'
+      + (c.showIng ? '<ul class="ing cooking">' + c.ing.map(([k, q]) => '<li><span>' + esc(I[k].n) + '</span><b>' + (I[k].pl ? 'placard' : fmt(I[k].u, q * c.n)) + '</b></li>').join('') + '</ul>' : '')
+      + '<div class="cstep"><span class="cnum">' + (c.i + 1) + '</span><p>' + hl + '</p>' + (d ? '<button class="btn soft ctimer" data-act="cooktmr" data-v="' + d + '">' + ic.clock + 'Lancer un minuteur de ' + (d >= 60 ? Math.floor(d / 60) + ' h ' + (d % 60 ? d % 60 + ' min' : '') : d + ' min') + '</button>' : '') + '</div>'
+      + '<div id="tbar" class="tbar">' + timerBar() + '</div>'
+      + '<div class="cnav"><button class="btn soft" data-act="cookprev"' + (c.i ? '' : ' disabled') + '>' + ic.back + 'Précédente</button><button class="btn tom" data-act="' + (last ? 'cookend' : 'cooknext') + '">' + (last ? ic.check + 'Terminé, bon appétit !' : 'Suivante' + ic.next) + '</button></div></div>', true);
+  }
+  function endCook() { cook = null; keepAwake(false); }
