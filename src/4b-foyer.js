@@ -80,7 +80,7 @@
       + '<button class="btn soft" data-act="fcode">' + ic.redo + 'Générer un nouveau code</button><p class="note">L’ancien code ne fonctionnera plus. Les membres actuels restent dans le foyer.</p>'
       + '<button class="btn soft danger" data-act="fleave">Quitter ce foyer</button></div>');
   }
-  const inviteText = () => { const f = activeF(); return 'Rejoins mon foyer « ' + f.name + ' » sur Mijote pour partager nos repas et la liste de courses. Code : ' + f.code + '\nhttps://kmauger18.github.io/mijote/?foyer=' + f.code; };
+  const inviteText = () => { const f = activeF(); return 'Rejoins mon foyer « ' + f.name + ' » sur Mijote pour partager nos repas et la liste de courses. Code : ' + f.code + '\nhttps://mijote.kmauger.com/?foyer=' + f.code; };
   async function inviteShare() {
     const text = inviteText(), P = window.Capacitor && window.Capacitor.Plugins;
     try { if (P && P.Share) { await P.Share.share({ title: 'Mijote', text, dialogTitle: 'Inviter dans le foyer' }); return; } } catch (e) { if (String(e).includes('cancel')) return; }
